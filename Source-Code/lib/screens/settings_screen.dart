@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 
 import '../core/app_constants.dart';
 import '../providers/vault_controller.dart';
+import '../routes/app_routes.dart';
 import '../theme/vault_colors.dart';
 import '../widgets/vaulta_logo.dart';
+import 'splash_screen.dart';
 
 /// App preferences, theme switcher, privacy reminder, report export, and VAULTA branding.
 class SettingsScreen extends StatelessWidget {
@@ -164,6 +166,25 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   value: controller.privacyShieldEnabled,
                   onChanged: controller.setPrivacyShield,
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.play_circle_outline_rounded, color: colors.primary),
+                  title: const Text('Preview Opening Animation'),
+                  subtitle: const Text('Replay the animated VAULTA splash screen.'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    AppRoutes.slide(
+                      SplashScreen(
+                        isPreview: true,
+                        onFinished: () {
+                          if (Navigator.of(context).canPop()) {
+                            Navigator.of(context).pop();
+                          }
+                        },
+                      ),
+                    ),
+                  ),
                 ),
                 const Divider(height: 1),
                 ListTile(

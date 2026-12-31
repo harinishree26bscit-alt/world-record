@@ -2,8 +2,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vaulta/app.dart';
 
 void main() {
-  testWidgets('VAULTA app renders 5-tab navigation and core flows', (tester) async {
+  testWidgets('VAULTA splash screen animates and transitions into home shell', (tester) async {
     await tester.pumpWidget(const VaultaApp());
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // Splash branding visible during opening animation
+    expect(find.text('VAULTA'), findsOneWidget);
+    expect(find.text('MODERN DOCUMENT VAULT'), findsOneWidget);
+    expect(find.text('Preparing your offline vault'), findsOneWidget);
+
+    // Wait for splash animation and cross-fade transition to finish
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(find.text('VAULT READINESS'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+  });
+
+  testWidgets('VAULTA app renders 5-tab navigation and core flows', (tester) async {
+    await tester.pumpWidget(const VaultaApp(showSplash: false));
     await tester.pumpAndSettle();
 
     // Home dashboard branding
@@ -38,6 +53,7 @@ void main() {
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('Preview Opening Animation'), findsOneWidget);
     expect(find.text('Offline Privacy Shield'), findsOneWidget);
   });
 }
