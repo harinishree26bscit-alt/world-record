@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ef4c6cc] - 2026-12-31 12:14:33 IST
+
+- **Progression**: `bc4670e` --> `4308028` --> `ef4c6cc`
+- **Old Commit Hash**: `bc4670e` (changelog commit: `4308028`)
+- **New Commit Hash**: `ef4c6cc`
+- **Timestamp (IST)**: `2026-12-31 12:14:33 IST`
+- **Commit Message**: `feat(auth): add secure local registration with salted SHA-256 hashing`
+
+### Progression Summary
+Added AuthService using CSPRNG random salt + 1,000-round SHA-256 password hashing (crypto package) and UserProfile persistence without storing plaintext passwords.
+Built RegisterScreen with full name, email, password strength meter, live rule chips, confirm password, visibility toggles, and privacy consent.
+Wired registration after onboarding, added Dashboard greeting and Settings account card/sign-out, plus auth/widget tests (flutter analyze: 0 issues, 17/17 tests passing).
+
+### Keylogger Report
+Detected session log `2026-12-31__12-00-50.log` in setup/keylogger/Windows/logs/.
+Log contents were intentionally not read for privacy and workflow compliance.
+Commit `ef4c6cc` reflects the staged VAULTA registration changes only.
+
+---
+
 ## [bc4670e] - 2026-12-31 12:10:46 IST
 
 - **Progression**: `f1c2d4d` --> `cbda07d` --> `bc4670e`
