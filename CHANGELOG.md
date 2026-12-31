@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7adc491] - 2026-12-31 15:43:43 IST
+
+- **Progression**: `bfe61b2` --> `0b9227c` --> `7adc491`
+- **Old Commit Hash**: `bfe61b2` (changelog commit: `0b9227c`)
+- **New Commit Hash**: `7adc491`
+- **Timestamp (IST)**: `2026-12-31 15:43:43 IST`
+- **Commit Message**: `feat(notifications): add Notifications & Reminders center with smart alerts`
+
+### Progression Summary
+Added ReminderPriority, ReminderItem, and SmartAlert models plus initialReminders() sample data and local persistence (keyReminders, keyReadAlertIds) in StorageService.
+Built NotificationsScreen with auto-generated smart alerts (expiring documents using expiryWarningDays, pending checklist/activity updates), custom reminder CRUD, mark-read/mark-all-read actions, and a StatefulWidget _AddReminderSheet with SingleChildScrollView+Column form layout.
+Wired notification bell with unread Badge into DashboardScreen, added Notifications & Reminders tile in SettingsScreen, and added unit and widget tests.
+
+### Keylogger Report
+Detected session log `2026-12-31__15-00-03.log` in setup/keylogger/Windows/logs/.
+Log contents were intentionally not read for privacy and workflow compliance.
+Commit `7adc491` reflects the staged VAULTA notifications and reminders changes only.
+
+---
+
 ## [bfe61b2] - 2026-12-31 15:25:36 IST
 
 - **Progression**: `96f3110` --> `3366ce4` --> `bfe61b2`
