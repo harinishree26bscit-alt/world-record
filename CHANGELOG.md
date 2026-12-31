@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [96f3110] - 2026-12-31 13:49:56 IST
+
+- **Progression**: `7e4d4f0` --> `676d55d` --> `96f3110`
+- **Old Commit Hash**: `7e4d4f0` (changelog commit: `676d55d`)
+- **New Commit Hash**: `96f3110`
+- **Timestamp (IST)**: `2026-12-31 13:49:56 IST`
+- **Commit Message**: `feat(export): add Printable Summary preview with HTML and text report export`
+
+### Progression Summary
+Extended VaultExportService with buildPrintableText(), buildPrintableHtml() (print-ready A4 CSS), and savePrintableFile() for offline report saving.
+Created PrintableSummaryScreen with section toggles (Saved Records, Progress, Learning Notes, Activities), white-paper preview, clipboard copy, Save .TXT, and Save Printable HTML actions.
+Wired into SettingsScreen and ProgressTrackerScreen, with unit and widget test coverage (flutter analyze: 0 issues, 24/24 tests passing).
+
+### Keylogger Report
+Detected session log `2026-12-31__13-13-32.log` in setup/keylogger/Windows/logs/.
+Log contents were intentionally not read for privacy and workflow compliance.
+Commit `96f3110` reflects the staged VAULTA printable summary changes only.
+
+---
+
 ## [7e4d4f0] - 2026-12-31 13:46:34 IST
 
 - **Progression**: `4a14824` --> `36c3953` --> `7e4d4f0`
