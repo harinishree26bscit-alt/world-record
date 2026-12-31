@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7e4d4f0] - 2026-12-31 13:46:34 IST
+
+- **Progression**: `4a14824` --> `36c3953` --> `7e4d4f0`
+- **Old Commit Hash**: `4a14824` (changelog commit: `36c3953`)
+- **New Commit Hash**: `7e4d4f0`
+- **Timestamp (IST)**: `2026-12-31 13:46:34 IST`
+- **Commit Message**: `feat(bookmarks): add Saved Bookmarks screen for important guidance topics`
+
+### Progression Summary
+Added BookmarkedGuidesScreen displaying saved guidance topics with search, undoable removal SnackBar, Clear All confirmation, and direct walkthrough launch.
+Added bookmarkedGuides, bookmarkedGuidesCount, and clearBookmarkedGuides() to VaultController with offline persistence.
+Wired Saved Bookmarks into GuidesScreen and SettingsScreen, plus unit and widget tests (flutter analyze: 0 issues, 23/23 tests passing).
+
+### Keylogger Report
+Detected session log `2026-12-31__13-13-32.log` in setup/keylogger/Windows/logs/.
+Log contents were intentionally not read for privacy and workflow compliance.
+Commit `7e4d4f0` reflects the staged VAULTA bookmark changes only.
+
+---
+
 ## [4a14824] - 2026-12-31 13:44:23 IST
 
 - **Progression**: `da87528` --> `bcf5052` --> `4a14824`
