@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/journal_note.dart';
 import '../models/topic_guide.dart';
 import '../providers/vault_controller.dart';
 import '../theme/vault_colors.dart';
@@ -229,6 +230,29 @@ class GuideDetailScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              const SizedBox(height: 14),
+              FilledButton.tonalIcon(
+                onPressed: () async {
+                  await controller.addNote(
+                    JournalNote(
+                      id: 'note-${DateTime.now().microsecondsSinceEpoch}',
+                      title: 'Takeaway: ${guide.title}',
+                      body: guide.officialTip,
+                      tag: NoteTag.insight,
+                      linkedCategory: guide.category,
+                      updatedAt: DateTime.now(),
+                    ),
+                  );
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Saved tip to your Learning Journal.'),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.bookmark_add_outlined),
+                label: const Text('Save Key Takeaway to Journal'),
               ),
             ],
           ),

@@ -124,7 +124,48 @@ class _GuidesScreenState extends State<GuidesScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 38,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: FilterChip(
+                    label: const Text('All Topics'),
+                    selected: c.selectedGuideCategory == null,
+                    onSelected: (_) => c.setSelectedGuideCategory(null),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+                for (final cat in c.availableGuideCategories)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: FilterChip(
+                      avatar: Icon(cat.icon, size: 15, color: cat.accentColor),
+                      label: Text(cat.label),
+                      selected: c.selectedGuideCategory == cat,
+                      onSelected: (_) => c.setSelectedGuideCategory(cat),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              'Simple, step-by-step explanations covering eligibility, required documents, timelines, and common mistakes.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                    height: 1.38,
+                  ),
+            ),
+          ),
+          const SizedBox(height: 10),
           Expanded(
             child: guides.isEmpty
                 ? EmptyStateView(

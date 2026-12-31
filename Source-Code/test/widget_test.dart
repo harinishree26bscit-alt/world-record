@@ -175,10 +175,22 @@ void main() {
     expect(find.text('Document Vault'), findsOneWidget);
     expect(find.text('National Identity Card'), findsOneWidget);
 
+    // Open Document Details page and verify key fields
+    await tester.tap(find.text('National Identity Card'));
+    await tester.pumpAndSettle();
+    expect(find.text('Document Details'), findsOneWidget);
+    expect(find.text('DOCUMENT NAME'), findsOneWidget);
+    expect(find.text('CATEGORY'), findsOneWidget);
+    expect(find.text('UPLOAD DATE'), findsOneWidget);
+    expect(find.text('STATUS'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     // Navigate to Guides
     await tester.tap(find.text('Guides'));
     await tester.pumpAndSettle();
     expect(find.text('Topic Guides'), findsOneWidget);
+    expect(find.text('All Topics'), findsOneWidget);
     expect(find.text('Eligibility & Readiness Checker'), findsOneWidget);
 
     // Navigate to Journal
