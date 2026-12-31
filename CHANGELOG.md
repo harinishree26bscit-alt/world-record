@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f1c2d4d] - 2026-12-31 12:08:37 IST
+
+- **Progression**: `5741824` --> `2498e47` --> `f1c2d4d`
+- **Old Commit Hash**: `5741824` (changelog commit: `2498e47`)
+- **New Commit Hash**: `f1c2d4d`
+- **Timestamp (IST)**: `2026-12-31 12:08:37 IST`
+- **Commit Message**: `feat(splash): add animated VAULTA opening splash screen`
+
+### Progression Summary
+Added SplashScreen with deep midnight-navy gradient, ambient glow, concentric vault rings, logo reveal, wordmark slide, divider sweep, and progress bar.
+Wired AnimatedSwitcher cross-fade launch transition in VaultaApp and added a replay preview entry in SettingsScreen.
+Added widget test verifying splash animation and transition (flutter analyze: 0 issues, 11/11 tests passing).
+
+### Keylogger Report
+Detected session log `2026-12-31__12-00-50.log` in setup/keylogger/Windows/logs/.
+Log contents were intentionally not read for privacy and workflow compliance.
+Commit `f1c2d4d` reflects the staged VAULTA splash screen changes only.
+
+---
+
 ## [5741824] - 2026-12-31 12:03:22 IST
 
 - **Progression**: `080b459` --> `1608167` --> `5741824`
