@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5a3c57c] - 2026-12-31 12:24:19 IST
+
+- **Progression**: `af17e99` --> `52df183` --> `5a3c57c`
+- **Old Commit Hash**: `af17e99` (changelog commit: `52df183`)
+- **New Commit Hash**: `5a3c57c`
+- **Timestamp (IST)**: `2026-12-31 12:24:19 IST`
+- **Commit Message**: `feat(home): add Profile, Storage, Guidance, and Recent Activities sections`
+
+### Progression Summary
+Redesigned DashboardScreen into 4 distinct sections: Profile summary card, Document Storage readiness overview, Guidance hub with Eligibility check and featured playbooks, and unified Recent Activities feed.
+Added relative-timestamped activity entries merging latest document updates and Learning Journal milestones with tap-to-open detail access.
+Updated widget_test.dart to scroll and verify all dashboard sections (flutter analyze: 0 issues, 5/5 widget tests passing).
+
+### Keylogger Report
+Detected session log `2026-12-31__12-00-50.log` in setup/keylogger/Windows/logs/.
+Log contents were intentionally not read for privacy and workflow compliance.
+Commit `5a3c57c` reflects the staged VAULTA dashboard changes only.
+
+---
+
 ## [af17e99] - 2026-12-31 12:19:36 IST
 
 - **Progression**: `ef4c6cc` --> `9b7977c` --> `af17e99`
