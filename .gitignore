@@ -1,1 +1,5 @@
 .DS_Store
+setup/keylogger/Windows/logs/*.log
+setup/keylogger/macos/logs/*.log
+apk/*.apk
+apk/*.aab
