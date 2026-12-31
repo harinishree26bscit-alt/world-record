@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [da87528] - 2026-12-31 13:42:14 IST
+
+- **Progression**: `24c0067` --> `1875a02` --> `da87528`
+- **Old Commit Hash**: `24c0067` (changelog commit: `1875a02`)
+- **New Commit Hash**: `da87528`
+- **Timestamp (IST)**: `2026-12-31 13:42:14 IST`
+- **Commit Message**: `feat(records): enhance Learning Records with references, important filter, and note copy`
+
+### Progression Summary
+Added sourceReference field on JournalNote, NoteFormSheet, and SampleData so users can save key portal notes, office hours, or helplines alongside learning records.
+Upgraded JournalScreen into Learning Records with a Saved/Important/Completed summary banner, Important filter chip, and Save Note action.
+Added one-tap Copy button and reference display to NoteCard, plus unit and widget test updates (flutter analyze: 0 issues, 23/23 tests passing).
+
+### Keylogger Report
+Detected session log `2026-12-31__13-13-32.log` in setup/keylogger/Windows/logs/.
+Log contents were intentionally not read for privacy and workflow compliance.
+Commit `da87528` reflects the staged VAULTA learning records changes only.
+
+---
+
 ## [24c0067] - 2026-12-31 13:38:29 IST
 
 - **Progression**: `031e7e3` --> `1902162` --> `24c0067`
