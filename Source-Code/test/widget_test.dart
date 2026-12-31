@@ -156,9 +156,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Home dashboard branding
+    // Home dashboard branding & core sections
     expect(find.text('VAULTA'), findsOneWidget);
+    expect(find.text('Guest Workspace'), findsOneWidget);
+    expect(find.text('Document Storage'), findsOneWidget);
     expect(find.text('VAULT READINESS'), findsOneWidget);
+
+    final homeList = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('Guidance'), 300, scrollable: homeList);
+    expect(find.text('Guidance'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Recent Activities'), 300, scrollable: homeList);
+    expect(find.text('Recent Activities'), findsOneWidget);
 
     // Navigate to Vault
     await tester.tap(find.text('Vault'));

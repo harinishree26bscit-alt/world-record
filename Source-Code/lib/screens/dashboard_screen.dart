@@ -1,18 +1,42 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/document_category.dart';
+import '../models/document_item.dart';
+import '../models/journal_note.dart';
 import '../providers/vault_controller.dart';
 import '../routes/app_routes.dart';
 import '../theme/vault_colors.dart';
 import '../utils/date_formatters.dart';
 import '../widgets/document_card.dart';
+import '../widgets/guide_card.dart';
 import '../widgets/progress_ring_card.dart';
 import '../widgets/stat_tile.dart';
 import '../widgets/vaulta_logo.dart';
 import 'document_detail_screen.dart';
+import 'guide_detail_screen.dart';
 import 'note_form_sheet.dart';
 
-/// Home dashboard bringing readiness metrics, alerts, quick actions, and next steps together.
+class _ActivityEntry {
+  const _ActivityEntry({
+    required this.title,
+    required this.subtitle,
+    required this.timestamp,
+    required this.icon,
+    required this.color,
+    required this.badge,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final DateTime timestamp;
+  final IconData icon;
+  final Color color;
+  final String badge;
+  final VoidCallback onTap;
+}
+
+/// Executive home dashboard integrating Profile, Document Storage, Guidance, and Recent Activities.
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
     super.key,
@@ -27,6 +51,54 @@ class DashboardScreen extends StatelessWidget {
   final VoidCallback onAddDocument;
   final VoidCallback onOpenEligibility;
 
+  List<_ActivityEntry> _buildRecentActivities(BuildContext context) {
+    final vc = context.vaultColors;
+    final entries = <_ActivityEntry>[];
+
+    final recentDocs = [...controller.documents]
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    for (final DocumentItem doc in recentDocs.take(3)) {
+      entries.add(
+        _ActivityEntry(
+          title: doc.title,
+          subtitle: '${doc.category.label} · ${doc.storageLocation}',
+          timestamp: doc.updatedAt,
+          icon: doc.category.icon,
+          color: doc.category.accentColor,
+          badge: doc.status.label,
+          onTap: () => Navigator.of(context).push(
+            AppRoutes.slide(
+              DocumentDetailScreen(controller: controller, documentId: doc.id),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final recentNotes = [...controller.notes]
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    for (final JournalNote note in recentNotes.take(3)) {
+      entries.add(
+        _ActivityEntry(
+          title: note.title,
+          subtitle: note.body,
+          timestamp: note.updatedAt,
+          icon: note.isCompleted ? Icons.check_circle_rounded : note.tag.icon,
+          color: note.isCompleted ? vc.verified : note.tag.color,
+          badge: note.isCompleted ? 'Done' : note.tag.label,
+          onTap: () => NoteFormSheet.show(
+            context,
+            controller: controller,
+            existing: note,
+          ),
+        ),
+      );
+    }
+
+    entries.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    return entries.take(5).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -36,14 +108,18 @@ class DashboardScreen extends StatelessWidget {
     final missing = controller.countByStatus(DocumentStatus.missing);
     final expiring = controller.expiringSoonDocuments;
     final nextItems = controller.actionNeededDocuments;
+    final featuredGuides = controller.guides.take(2).toList();
+    final activities = _buildRecentActivities(context);
+    final profile = controller.userProfile;
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
         children: [
+          // Top brand bar
           Row(
             children: [
-              const VaultaLogo(size: 40, showWordmark: true, useRasterAsset: true),
+              const VaultaLogo(size: 38, showWordmark: true, useRasterAsset: true),
               const Spacer(),
               IconButton.filledTonal(
                 onPressed: onOpenEligibility,
@@ -52,23 +128,126 @@ class DashboardScreen extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               IconButton.filledTonal(
-                onPressed: () => onOpenTab(4),
-                tooltip: 'Settings',
-                icon: const Icon(Icons.tune_rounded, size: 20),
+                onPressed: () => NoteFormSheet.show(context, controller: controller),
+                tooltip: 'Log Activity',
+                icon: const Icon(Icons.note_add_outlined, size: 20),
               ),
             ],
           ),
-          const SizedBox(height: 18),
-          if (controller.userProfile != null) ...[
-            Text(
-              'Welcome back, ${controller.userProfile!.firstName}',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.2,
-                  ),
+          const SizedBox(height: 16),
+
+          // 1. PROFILE SECTION
+          Card(
+            child: InkWell(
+              onTap: () => onOpenTab(4),
+              borderRadius: BorderRadius.circular(20),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFF0E1B33), Color(0xFF0D9488)],
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: profile != null
+                          ? Text(
+                              profile.firstName.isNotEmpty
+                                  ? profile.firstName[0].toUpperCase()
+                                  : 'V',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            )
+                          : const Icon(Icons.person_outline_rounded, color: Colors.white, size: 24),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            profile != null
+                                ? 'Welcome back, ${profile.firstName}'
+                                : 'Guest Workspace',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.2,
+                                ),
+                          ),
+                          const SizedBox(height: 2),
+                          Row(
+                            children: [
+                              Icon(
+                                profile != null
+                                    ? Icons.verified_user_rounded
+                                    : Icons.shield_outlined,
+                                size: 13,
+                                color: profile != null ? vc.verified : vc.goldAccent,
+                              ),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  profile != null
+                                      ? profile.email
+                                      : 'Tap to create your local VAULTA profile',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                        color: colors.onSurfaceVariant,
+                                      ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: vc.subtleSurface,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Text(
+                        profile != null ? 'Profile' : 'Setup',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: colors.primary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            const SizedBox(height: 10),
-          ],
+          ),
+          const SizedBox(height: 18),
+
+          // 2. DOCUMENT STORAGE SECTION
+          _SectionHeader(
+            title: 'Document Storage',
+            subtitle: 'Readiness overview across all records',
+            actionLabel: 'Open Vault',
+            onAction: () {
+              controller.clearVaultFilters();
+              onOpenTab(1);
+            },
+          ),
+          const SizedBox(height: 10),
           ProgressRingCard(
             readiness: controller.overallReadiness,
             verifiedCount: verified,
@@ -76,7 +255,7 @@ class DashboardScreen extends StatelessWidget {
             onPrimaryAction: onAddDocument,
             onSecondaryAction: onOpenEligibility,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
@@ -122,47 +301,8 @@ class DashboardScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 18),
-          _SectionHeader(
-            title: 'Quick Actions',
-            subtitle: 'Navigate processes in one tap',
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _QuickActionCard(
-                  icon: Icons.shield_outlined,
-                  label: 'My Vault',
-                  caption: '${controller.documents.length} items',
-                  color: colors.primary,
-                  onTap: () => onOpenTab(1),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _QuickActionCard(
-                  icon: Icons.menu_book_outlined,
-                  label: 'Topic Guides',
-                  caption: '${controller.guides.length} playbooks',
-                  color: const Color(0xFF4F46E5),
-                  onTap: () => onOpenTab(2),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _QuickActionCard(
-                  icon: Icons.note_add_outlined,
-                  label: 'Log Insight',
-                  caption: '${controller.notes.length} notes',
-                  color: vc.goldAccent,
-                  onTap: () => NoteFormSheet.show(context, controller: controller),
-                ),
-              ),
-            ],
-          ),
           if (expiring.isNotEmpty) ...[
-            const SizedBox(height: 20),
+            const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
@@ -186,7 +326,7 @@ class DashboardScreen extends StatelessWidget {
                                 color: vc.drafting,
                               ),
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 2),
                         Text(
                           '${expiring.first.title} — ${DateFormatters.expiryLabel(expiring.first.expiryDate!)}',
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -207,19 +347,9 @@ class DashboardScreen extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: 22),
-          _SectionHeader(
-            title: 'Categories',
-            subtitle: 'Readiness by storage group',
-            actionLabel: 'See all',
-            onAction: () {
-              controller.clearVaultFilters();
-              onOpenTab(1);
-            },
-          ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           SizedBox(
-            height: 106,
+            height: 102,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: DocumentCategory.values.length,
@@ -229,7 +359,7 @@ class DashboardScreen extends StatelessWidget {
                 final count = controller.countByCategory(cat);
                 final ratio = controller.categoryReadiness(cat);
                 return SizedBox(
-                  width: 136,
+                  width: 132,
                   child: Card(
                     child: InkWell(
                       onTap: () {
@@ -290,16 +420,124 @@ class DashboardScreen extends StatelessWidget {
               },
             ),
           ),
+          const SizedBox(height: 22),
+
+          // 3. GUIDANCE SECTION
+          _SectionHeader(
+            title: 'Guidance',
+            subtitle:
+                '${controller.completedGuideStepsCount}/${controller.totalGuideStepsCount} steps completed across ${controller.guides.length} playbooks',
+            actionLabel: 'See all',
+            onAction: () => onOpenTab(2),
+          ),
+          const SizedBox(height: 10),
+          Card(
+            color: colors.primary.withValues(alpha: 0.08),
+            child: InkWell(
+              onTap: onOpenEligibility,
+              borderRadius: BorderRadius.circular(20),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: colors.primary.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(Icons.fact_check_rounded, color: colors.primary),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Eligibility & Readiness Check',
+                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                          ),
+                          Text(
+                            'Match your stored records to upcoming applications.',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.chevron_right_rounded, color: colors.primary),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          for (final guide in featuredGuides) ...[
+            GuideCard(
+              guide: guide,
+              progressRatio: controller.guideProgressRatio(guide),
+              isBookmarked: controller.isGuideBookmarked(guide.id),
+              onTap: () => Navigator.of(context).push(
+                AppRoutes.slide(
+                  GuideDetailScreen(controller: controller, guide: guide),
+                ),
+              ),
+              onToggleBookmark: () => controller.toggleGuideBookmark(guide.id),
+            ),
+            const SizedBox(height: 10),
+          ],
+
+          const SizedBox(height: 12),
+
+          // 4. RECENT ACTIVITIES SECTION
+          _SectionHeader(
+            title: 'Recent Activities',
+            subtitle: 'Latest document updates & journal milestones',
+            actionLabel: 'Journal',
+            onAction: () => onOpenTab(3),
+          ),
+          const SizedBox(height: 10),
+          if (activities.isEmpty)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  'No recent activity yet. Add a document or log a learning note to start tracking progress.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                ),
+              ),
+            )
+          else
+            Card(
+              child: Column(
+                children: [
+                  for (var i = 0; i < activities.length; i++) ...[
+                    _ActivityRow(entry: activities[i]),
+                    if (i != activities.length - 1) const Divider(height: 1, indent: 64),
+                  ],
+                ],
+              ),
+            ),
+
           if (nextItems.isNotEmpty) ...[
             const SizedBox(height: 22),
             _SectionHeader(
-              title: 'Recommended Next Steps',
-              subtitle: 'Complete missing or in-progress documents',
-              actionLabel: 'Open Vault',
-              onAction: () => onOpenTab(1),
+              title: 'Needs Attention',
+              subtitle: 'Complete missing or in-progress records',
+              actionLabel: 'View all',
+              onAction: () {
+                controller.clearVaultFilters();
+                controller.setSelectedStatus(DocumentStatus.missing);
+                onOpenTab(1);
+              },
             ),
             const SizedBox(height: 10),
-            for (final doc in nextItems) ...[
+            for (final doc in nextItems.take(2)) ...[
               DocumentCard(
                 document: doc,
                 onTap: () => Navigator.of(context).push(
@@ -312,28 +550,6 @@ class DashboardScreen extends StatelessWidget {
               const SizedBox(height: 10),
             ],
           ],
-          const SizedBox(height: 8),
-          Card(
-            color: vc.subtleSurface,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  Icon(Icons.school_outlined, color: colors.primary),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Guide progress: ${controller.completedGuideStepsCount}/${controller.totalGuideStepsCount} steps · ${controller.completedNotesCount} journal milestones done',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: colors.onSurface,
-                          ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
         ],
       ),
     );
@@ -384,60 +600,72 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-class _QuickActionCard extends StatelessWidget {
-  const _QuickActionCard({
-    required this.icon,
-    required this.label,
-    required this.caption,
-    required this.color,
-    required this.onTap,
-  });
+class _ActivityRow extends StatelessWidget {
+  const _ActivityRow({required this.entry});
 
-  final IconData icon;
-  final String label;
-  final String caption;
-  final Color color;
-  final VoidCallback onTap;
+  final _ActivityEntry entry;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-          child: Column(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(9),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+    final colors = Theme.of(context).colorScheme;
+    return InkWell(
+      onTap: entry.onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: entry.color.withValues(alpha: 0.13),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(entry.icon, size: 19, color: entry.color),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    entry.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${DateFormatters.relativeUpdated(entry.timestamp)} · ${entry.subtitle}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: entry.color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(99),
+              ),
+              child: Text(
+                entry.badge,
+                style: TextStyle(
+                  color: entry.color,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
                 ),
-                child: Icon(icon, color: color, size: 20),
               ),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                caption,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontSize: 11,
-                    ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
