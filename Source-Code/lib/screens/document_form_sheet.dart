@@ -204,10 +204,11 @@ class _DocumentFormSheetState extends State<DocumentFormSheet> {
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Form(
         key: _formKey,
-        child: ListView(
-          shrinkWrap: true,
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-          children: [
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             Text(
               isEdit ? 'Edit Document' : 'Upload & Organize Document',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -420,7 +421,8 @@ class _DocumentFormSheetState extends State<DocumentFormSheet> {
               icon: const Icon(Icons.save_outlined),
               label: Text(isEdit ? 'Save Changes' : 'Save to VAULTA'),
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -102,10 +102,11 @@ class _NoteFormSheetState extends State<NoteFormSheet> {
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Form(
         key: _formKey,
-        child: ListView(
-          shrinkWrap: true,
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-          children: [
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             Row(
               children: [
                 Text(
@@ -196,7 +197,8 @@ class _NoteFormSheetState extends State<NoteFormSheet> {
               icon: const Icon(Icons.save_outlined),
               label: Text(isEdit ? 'Save Changes' : 'Save Entry'),
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );
