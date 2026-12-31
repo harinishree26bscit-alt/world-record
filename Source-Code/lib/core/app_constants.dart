@@ -1,0 +1,29 @@
+/// Global constants and storage keys for VAULTA.
+abstract final class AppConstants {
+  static const String appName = 'VAULTA';
+  static const String appTagline = 'Modern Document Vault & Guidance Hub';
+  static const String appVersion = '1.0.0';
+  static const String packageId = 'com.vaulta.app';
+
+  // Local SharedPreferences keys
+  static const String keyDocuments = 'vaulta_documents_v1';
+  static const String keyGuideProgress = 'vaulta_guide_progress_v1';
+  static const String keyBookmarkedGuides = 'vaulta_bookmarked_guides_v1';
+  static const String keyJournalNotes = 'vaulta_journal_notes_v1';
+  static const String keyThemeMode = 'vaulta_theme_mode_v1';
+  static const String keyPrivacyShield = 'vaulta_privacy_shield_v1';
+  static const String keySeeded = 'vaulta_seeded_v1';
+
+  // Common storage location presets
+  static const List<String> storageLocations = [
+    'Physical Fireproof Folder',
+    'Home Safe',
+    'Encrypted Cloud Drive',
+    'DigiLocker / Govt Portal',
+    'Encrypted USB Backup',
+    'Office HR Locker',
+    'Bank Safe Deposit',
+  ];
+
+  static const int expiryWarningDays = 90;
+}
