@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bfe61b2] - 2026-12-31 15:25:36 IST
+
+- **Progression**: `96f3110` --> `3366ce4` --> `bfe61b2`
+- **Old Commit Hash**: `96f3110` (changelog commit: `3366ce4`)
+- **New Commit Hash**: `bfe61b2`
+- **Timestamp (IST)**: `2026-12-31 15:25:36 IST`
+- **Commit Message**: `feat(profile,security): add Profile & Preferences, encrypted cloud sync, and PIN-protected docs`
+
+### Progression Summary
+Added ProfileScreen with Account Settings (edit profile, change password, logout, remove account) and Personal Preferences (theme, default folder/category, expiry alert window, privacy shield).
+Built CloudSyncService and CloudSyncScreen with CSPRNG salt/nonce, 1,000-round SHA-256 KDF, CTR-style XOR encryption, constant-time HMAC-SHA256 verification, restore, and .vaulta bundle export.
+Added protected document access (isProtected flag, salted SHA-256 Vault Access PIN, ProtectedAccessDialog, lock/unlock controls) plus unit and widget tests (flutter analyze: 0 issues, 29/29 tests passing).
+
+### Keylogger Report
+Detected session log `2026-12-31__15-00-03.log` in setup/keylogger/Windows/logs/.
+Log contents were intentionally not read for privacy and workflow compliance.
+Commit `bfe61b2` reflects the staged VAULTA profile, cloud sync, and protection changes only.
+
+---
+
 ## [96f3110] - 2026-12-31 13:49:56 IST
 
 - **Progression**: `7e4d4f0` --> `676d55d` --> `96f3110`
