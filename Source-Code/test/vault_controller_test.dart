@@ -6,6 +6,7 @@ import 'package:vaulta/models/document_category.dart';
 import 'package:vaulta/models/document_item.dart';
 import 'package:vaulta/models/journal_note.dart';
 import 'package:vaulta/providers/vault_controller.dart';
+import 'package:vaulta/services/vault_export_service.dart';
 
 void main() {
   late VaultController controller;
@@ -175,6 +176,36 @@ void main() {
 
     await controller.clearActivityHistory();
     expect(controller.activityHistory, isEmpty);
+  });
+
+  test('generates printable text and HTML summaries', () {
+    final text = VaultExportService.buildPrintableText(
+      profile: controller.userProfile,
+      documents: controller.documents,
+      notes: controller.notes,
+      activities: controller.activityHistory,
+      guides: controller.guides,
+      guideProgress: controller.guideProgressRatio,
+      checklistDoneCount: (_) => 1,
+      readiness: controller.overallReadiness,
+    );
+    expect(text, contains('PRINTABLE SUMMARY REPORT'));
+    expect(text, contains('SAVED RECORDS'));
+    expect(text, contains('LEARNING & CHECKLIST PROGRESS'));
+
+    final html = VaultExportService.buildPrintableHtml(
+      profile: controller.userProfile,
+      documents: controller.documents,
+      notes: controller.notes,
+      activities: controller.activityHistory,
+      guides: controller.guides,
+      guideProgress: controller.guideProgressRatio,
+      checklistDoneCount: (_) => 1,
+      readiness: controller.overallReadiness,
+    );
+    expect(html, contains('<!DOCTYPE html>'));
+    expect(html, contains('@media print'));
+    expect(html, contains('VAULTA'));
   });
 
   test('tracks onboarding completion state', () async {

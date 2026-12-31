@@ -245,6 +245,15 @@ void main() {
     expect(find.text('Progress Tracker'), findsOneWidget);
     expect(find.text('OVERALL COMPLETION'), findsOneWidget);
     expect(find.text('Progress by Section'), findsOneWidget);
+
+    // Open Printable Summary from Progress Tracker
+    await tester.tap(find.byTooltip('Printable Summary'));
+    await tester.pumpAndSettle();
+    expect(find.text('Printable Summary'), findsOneWidget);
+    expect(find.text('Save Printable'), findsOneWidget);
+    expect(find.text('Save .TXT'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
 

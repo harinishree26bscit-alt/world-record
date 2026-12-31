@@ -11,6 +11,7 @@ import 'bookmarked_guides_screen.dart';
 import 'faq_screen.dart';
 import 'login_screen.dart';
 import 'onboarding_screen.dart';
+import 'printable_summary_screen.dart';
 import 'progress_tracker_screen.dart';
 import 'register_screen.dart';
 import 'splash_screen.dart';
@@ -339,6 +340,16 @@ class SettingsScreen extends StatelessWidget {
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.of(context).push(
                     AppRoutes.slide(FaqScreen(controller: controller)),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.print_outlined, color: colors.primary),
+                  title: const Text('Printable Summary Report'),
+                  subtitle: const Text('Preview & save records, activities, and progress.'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    AppRoutes.slide(PrintableSummaryScreen(controller: controller)),
                   ),
                 ),
                 const Divider(height: 1),

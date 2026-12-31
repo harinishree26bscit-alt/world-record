@@ -10,6 +10,7 @@ import 'document_checklist_screen.dart';
 import 'document_detail_screen.dart';
 import 'guide_detail_screen.dart';
 import 'note_form_sheet.dart';
+import 'printable_summary_screen.dart';
 
 enum _ProgressFilter { pending, completed, all }
 
@@ -188,7 +189,19 @@ class _ProgressTrackerScreenState extends State<ProgressTrackerScreen> {
         }
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Progress Tracker')),
+          appBar: AppBar(
+            title: const Text('Progress Tracker'),
+            actions: [
+              IconButton(
+                tooltip: 'Printable Summary',
+                onPressed: () => Navigator.of(context).push(
+                  AppRoutes.slide(PrintableSummaryScreen(controller: c)),
+                ),
+                icon: const Icon(Icons.print_outlined),
+              ),
+              const SizedBox(width: 4),
+            ],
+          ),
           body: Column(
             children: [
               // Hero overview
