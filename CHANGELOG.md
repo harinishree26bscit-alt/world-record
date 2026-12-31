@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [28e50be] - 2026-12-31 11:56:51 IST
+
+- **Progression**: `ed13932` --> `eb28c4d` --> `28e50be`
+- **Old Commit Hash**: `ed13932` (changelog commit: `eb28c4d`)
+- **New Commit Hash**: `28e50be`
+- **Timestamp (IST)**: `2026-12-31 11:56:51 IST`
+- **Commit Message**: `feat(models): add TopicGuide, JournalNote, and eligibility models`
+
+### Progression Summary
+Added TopicGuide with eligibility criteria, required docs, process steps, and pitfalls.
+Added JournalNote and NoteTag with JSON persistence, pinning, and completion tracking.
+Added EligibilityScenario and EligibilityResult models for live Vault readiness scoring.
+
+### Keylogger Report
+Detected session log `2026-12-31__11-25-37.log` in setup/keylogger/Windows/logs/.
+Log contents were intentionally not read for privacy and workflow compliance.
+Commit `28e50be` reflects the staged VAULTA development changes only.
+
+---
+
 ## [ed13932] - 2026-12-31 11:56:48 IST
 
 - **Progression**: `e9d1970` --> `1b6b977` --> `ed13932`
