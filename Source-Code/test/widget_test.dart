@@ -191,7 +191,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Topic Guides'), findsOneWidget);
     expect(find.text('All Topics'), findsOneWidget);
-    expect(find.text('Eligibility & Readiness Checker'), findsOneWidget);
+    expect(find.text('Eligibility Check'), findsOneWidget);
+    expect(find.text('Service Info'), findsOneWidget);
+
+    // Open Service Information page
+    await tester.tap(find.text('Service Info'));
+    await tester.pumpAndSettle();
+    expect(find.text('Service Information'), findsOneWidget);
+    expect(find.text('Passport Issuance & Renewal'), findsOneWidget);
+    expect(find.text('Eligibility Criteria'), findsOneWidget);
+    expect(find.text('Application Process'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     // Navigate to Journal
     await tester.tap(find.text('Journal'));

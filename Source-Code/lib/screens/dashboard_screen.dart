@@ -15,6 +15,7 @@ import '../widgets/vaulta_logo.dart';
 import 'document_detail_screen.dart';
 import 'guide_detail_screen.dart';
 import 'note_form_sheet.dart';
+import 'service_info_screen.dart';
 
 class _ActivityEntry {
   const _ActivityEntry({
@@ -474,7 +475,18 @@ class DashboardScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                AppRoutes.slide(ServiceInfoScreen(controller: controller)),
+              ),
+              icon: const Icon(Icons.account_balance_outlined, size: 17),
+              label: const Text('Browse Service Information'),
+            ),
+          ),
+          const SizedBox(height: 4),
           for (final guide in featuredGuides) ...[
             GuideCard(
               guide: guide,

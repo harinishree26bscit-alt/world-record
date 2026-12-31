@@ -5,6 +5,7 @@ import '../routes/app_routes.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/guide_card.dart';
 import 'guide_detail_screen.dart';
+import 'service_info_screen.dart';
 
 /// Hub presenting topic-specific service guidance and quick access to eligibility checks.
 class GuidesScreen extends StatefulWidget {
@@ -80,48 +81,80 @@ class _GuidesScreenState extends State<GuidesScreen> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Card(
-              color: colors.primary.withValues(alpha: 0.09),
-              child: InkWell(
-                onTap: widget.onOpenEligibility,
-                borderRadius: BorderRadius.circular(20),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: colors.primary.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(Icons.fact_check_rounded, color: colors.primary),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Card(
+                    color: colors.primary.withValues(alpha: 0.09),
+                    child: InkWell(
+                      onTap: widget.onOpenEligibility,
+                      borderRadius: BorderRadius.circular(20),
+                      child: Padding(
+                        padding: const EdgeInsets.all(13),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            Icon(Icons.fact_check_rounded, color: colors.primary, size: 22),
+                            const SizedBox(height: 6),
                             Text(
-                              'Eligibility & Readiness Checker',
+                              'Eligibility Check',
                               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                                     fontWeight: FontWeight.w800,
                                   ),
                             ),
                             Text(
-                              'Match your Vault records against common applications.',
+                              'Match Vault docs',
                               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                     color: colors.onSurfaceVariant,
+                                    fontSize: 11.5,
                                   ),
                             ),
                           ],
                         ),
                       ),
-                      Icon(Icons.arrow_forward_ios_rounded, size: 16, color: colors.primary),
-                    ],
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Card(
+                    color: const Color(0xFF4F46E5).withValues(alpha: 0.09),
+                    child: InkWell(
+                      onTap: () => Navigator.of(context).push(
+                        AppRoutes.slide(ServiceInfoScreen(controller: c)),
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                      child: Padding(
+                        padding: const EdgeInsets.all(13),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(
+                              Icons.account_balance_outlined,
+                              color: Color(0xFF4F46E5),
+                              size: 22,
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Service Info',
+                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                            ),
+                            Text(
+                              'Eligibility & steps',
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                    fontSize: 11.5,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 10),
