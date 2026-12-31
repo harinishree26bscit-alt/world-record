@@ -1,0 +1,84 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vaulta/models/document_category.dart';
+import 'package:vaulta/models/document_item.dart';
+import 'package:vaulta/models/journal_note.dart';
+import 'package:vaulta/providers/vault_controller.dart';
+
+void main() {
+  late VaultController controller;
+
+  setUp(() async {
+    controller = VaultController();
+    await controller.initialize();
+  });
+
+  tearDown(() => controller.dispose());
+
+  test('initializes with curated starter Vault, guides, and notes', () {
+    expect(controller.isInitialized, isTrue);
+    expect(controller.documents.length, greaterThanOrEqualTo(10));
+    expect(controller.guides.length, greaterThanOrEqualTo(5));
+    expect(controller.notes.length, greaterThanOrEqualTo(4));
+    expect(controller.overallReadiness, inInclusiveRange(0.1, 1.0));
+  });
+
+  test('supports document CRUD and filtering', () async {
+    final initialCount = controller.documents.length;
+    final added = DocumentItem(
+      id: 'doc-test-visa',
+      title: 'Schengen Visa Sticker',
+      category: DocumentCategory.travel,
+      status: DocumentStatus.verified,
+      issuingAuthority: 'Embassy',
+      storageLocation: 'Home Safe',
+      updatedAt: DateTime.now(),
+    );
+
+    await controller.addDocument(added);
+    expect(controller.documents.length, initialCount + 1);
+
+    controller.setVaultQuery('Schengen');
+    expect(controller.filteredDocuments.length, 1);
+    expect(controller.filteredDocuments.first.id, 'doc-test-visa');
+
+    await controller.deleteDocument('doc-test-visa');
+    expect(controller.findDocumentById('doc-test-visa'), isNull);
+  });
+
+  test('tracks guide steps, bookmarks, and eligibility scoring', () async {
+    final guide = controller.guides.first;
+    final before = controller.completedStepsFor(guide.id).length;
+    await controller.toggleGuideStep(guide.id, guide.steps.length - 1);
+    expect(controller.completedStepsFor(guide.id).length, before + 1);
+
+    final scenario = controller.eligibilityScenarios.first;
+    final resBefore = controller.evaluateScenario(scenario);
+    controller.toggleEligibilityQuestion(scenario.id, 0);
+    final resAfter = controller.evaluateScenario(scenario);
+    expect(resAfter.questionsConfirmed, resBefore.questionsConfirmed + 1);
+  });
+
+  test('supports journal notes CRUD and summary export', () async {
+    final initial = controller.notes.length;
+    await controller.addNote(
+      JournalNote(
+        id: 'note-test',
+        title: 'Scholarship PDF tip',
+        body: 'Keep scan under 1 MB.',
+        tag: NoteTag.insight,
+        updatedAt: DateTime.now(),
+      ),
+    );
+    expect(controller.notes.length, initial + 1);
+
+    final report = controller.generateExportReport();
+    expect(report, contains('VAULTA'));
+    expect(report, contains('Scholarship PDF tip'));
+
+    await controller.toggleNoteCompleted('note-test');
+    expect(
+      controller.notes.firstWhere((n) => n.id == 'note-test').isCompleted,
+      isTrue,
+    );
+  });
+}
