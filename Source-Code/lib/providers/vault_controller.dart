@@ -472,12 +472,23 @@ class VaultController extends ChangeNotifier {
 
   bool isGuideBookmarked(String guideId) => _bookmarkedGuides.contains(guideId);
 
+  List<TopicGuide> get bookmarkedGuides =>
+      guides.where((g) => _bookmarkedGuides.contains(g.id)).toList();
+
+  int get bookmarkedGuidesCount => bookmarkedGuides.length;
+
   Future<void> toggleGuideBookmark(String guideId) async {
     if (_bookmarkedGuides.contains(guideId)) {
       _bookmarkedGuides.remove(guideId);
     } else {
       _bookmarkedGuides.add(guideId);
     }
+    notifyListeners();
+    await _storage?.saveBookmarkedGuides(_bookmarkedGuides);
+  }
+
+  Future<void> clearBookmarkedGuides() async {
+    _bookmarkedGuides.clear();
     notifyListeners();
     await _storage?.saveBookmarkedGuides(_bookmarkedGuides);
   }

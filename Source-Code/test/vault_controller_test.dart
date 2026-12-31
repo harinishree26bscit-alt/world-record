@@ -59,6 +59,14 @@ void main() {
     controller.toggleEligibilityQuestion(scenario.id, 0);
     final resAfter = controller.evaluateScenario(scenario);
     expect(resAfter.questionsConfirmed, resBefore.questionsConfirmed + 1);
+
+    final initialBookmarks = controller.bookmarkedGuidesCount;
+    expect(initialBookmarks, greaterThanOrEqualTo(1));
+    await controller.clearBookmarkedGuides();
+    expect(controller.bookmarkedGuidesCount, 0);
+    await controller.toggleGuideBookmark(guide.id);
+    expect(controller.isGuideBookmarked(guide.id), isTrue);
+    expect(controller.bookmarkedGuidesCount, 1);
   });
 
   test('supports journal notes CRUD and summary export', () async {

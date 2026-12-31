@@ -7,6 +7,7 @@ import '../routes/app_routes.dart';
 import '../theme/vault_colors.dart';
 import '../widgets/vaulta_logo.dart';
 import 'activity_history_screen.dart';
+import 'bookmarked_guides_screen.dart';
 import 'faq_screen.dart';
 import 'login_screen.dart';
 import 'onboarding_screen.dart';
@@ -306,6 +307,18 @@ class SettingsScreen extends StatelessWidget {
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.of(context).push(
                     AppRoutes.slide(ProgressTrackerScreen(controller: controller)),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.bookmarks_outlined, color: colors.primary),
+                  title: const Text('Saved Bookmarks'),
+                  subtitle: Text(
+                    '${controller.bookmarkedGuidesCount} guidance topic${controller.bookmarkedGuidesCount == 1 ? '' : 's'} bookmarked.',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    AppRoutes.slide(BookmarkedGuidesScreen(controller: controller)),
                   ),
                 ),
                 const Divider(height: 1),

@@ -194,6 +194,14 @@ void main() {
     expect(find.text('Eligibility Check'), findsOneWidget);
     expect(find.text('Service Info'), findsOneWidget);
 
+    // Open Saved Bookmarks screen from Guides
+    await tester.tap(find.byTooltip('Saved Bookmarks (2)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved Bookmarks'), findsOneWidget);
+    expect(find.text('2 Saved Topics'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     // Open Service Information page
     await tester.tap(find.text('Service Info'));
     await tester.pumpAndSettle();

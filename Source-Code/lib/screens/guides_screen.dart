@@ -4,6 +4,7 @@ import '../providers/vault_controller.dart';
 import '../routes/app_routes.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/guide_card.dart';
+import 'bookmarked_guides_screen.dart';
 import 'document_checklist_screen.dart';
 import 'faq_screen.dart';
 import 'guide_detail_screen.dart';
@@ -64,10 +65,14 @@ class _GuidesScreenState extends State<GuidesScreen> {
             icon: const Icon(Icons.checklist_rtl_rounded),
           ),
           IconButton(
-            tooltip: c.bookmarkedOnly ? 'Show all guides' : 'Show bookmarked only',
-            onPressed: c.toggleBookmarkedOnly,
+            tooltip: 'Saved Bookmarks (${c.bookmarkedGuidesCount})',
+            onPressed: () => Navigator.of(context).push(
+              AppRoutes.slide(BookmarkedGuidesScreen(controller: c)),
+            ),
             icon: Icon(
-              c.bookmarkedOnly ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+              c.bookmarkedGuidesCount > 0
+                  ? Icons.bookmarks_rounded
+                  : Icons.bookmarks_outlined,
             ),
           ),
           const SizedBox(width: 4),
