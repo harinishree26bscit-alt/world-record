@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ca4ccb8] - 2026-12-31 12:39:49 IST
+
+- **Progression**: `5a3c57c` --> `d2470f5` --> `ca4ccb8`
+- **Old Commit Hash**: `5a3c57c` (changelog commit: `d2470f5`)
+- **New Commit Hash**: `ca4ccb8`
+- **Timestamp (IST)**: `2026-12-31 12:39:49 IST`
+- **Commit Message**: `feat(vault): add file upload, folders, categories, preview, rename, download, and details`
+
+### Progression Summary
+Added real offline file upload (file_picker + path_provider), AttachedFile model, FileVaultService, and custom folder organization.
+Updated DocumentCategory to lead with Personal, Educational, Government, Financial, and Other plus backward-compatible legacy ID mapping.
+Implemented DocumentPreviewSheet, DocumentActions (rename/download/delete), Vault card menus, and Document Details overview card (Name, Category, Upload Date, Status).
+
+### Keylogger Report
+Detected session log `2026-12-31__12-00-50.log` in setup/keylogger/Windows/logs/.
+Log contents were intentionally not read for privacy and workflow compliance.
+Commit `ca4ccb8` reflects the staged VAULTA changes only.
+
+---
+
 ## [5a3c57c] - 2026-12-31 12:24:19 IST
 
 - **Progression**: `af17e99` --> `52df183` --> `5a3c57c`
