@@ -5,6 +5,7 @@ import '../routes/app_routes.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/guide_card.dart';
 import 'document_checklist_screen.dart';
+import 'faq_screen.dart';
 import 'guide_detail_screen.dart';
 import 'service_info_screen.dart';
 
@@ -48,6 +49,13 @@ class _GuidesScreenState extends State<GuidesScreen> {
       appBar: AppBar(
         title: const Text('Topic Guides'),
         actions: [
+          IconButton(
+            tooltip: 'Help & FAQ',
+            onPressed: () => Navigator.of(context).push(
+              AppRoutes.slide(FaqScreen(controller: c)),
+            ),
+            icon: const Icon(Icons.help_outline_rounded),
+          ),
           IconButton(
             tooltip: 'Document Checklist',
             onPressed: () => Navigator.of(context).push(

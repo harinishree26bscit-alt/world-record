@@ -6,6 +6,7 @@ import '../providers/vault_controller.dart';
 import '../routes/app_routes.dart';
 import '../theme/vault_colors.dart';
 import '../widgets/vaulta_logo.dart';
+import 'faq_screen.dart';
 import 'login_screen.dart';
 import 'onboarding_screen.dart';
 import 'register_screen.dart';
@@ -293,6 +294,16 @@ class SettingsScreen extends StatelessWidget {
                         },
                       ),
                     ),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.help_outline_rounded, color: colors.primary),
+                  title: const Text('Help & Frequently Asked Questions'),
+                  subtitle: const Text('Simple answers with links to guides and checklists.'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    AppRoutes.slide(FaqScreen(controller: controller)),
                   ),
                 ),
                 const Divider(height: 1),

@@ -228,6 +228,19 @@ void main() {
     expect(find.text('Appearance'), findsOneWidget);
     expect(find.text('Preview Opening Animation'), findsOneWidget);
     expect(find.text('Replay Onboarding Tour'), findsOneWidget);
+    expect(find.text('Help & Frequently Asked Questions'), findsOneWidget);
     expect(find.text('Offline Privacy Shield'), findsOneWidget);
+
+    // Open FAQ screen and verify content
+    await tester.ensureVisible(find.text('Help & Frequently Asked Questions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Help & Frequently Asked Questions'));
+    await tester.pumpAndSettle();
+    expect(find.text('Help & FAQ'), findsOneWidget);
+    expect(find.text('FREQUENTLY ASKED QUESTIONS'), findsOneWidget);
+    expect(
+      find.text('Are my uploaded documents sent to any cloud server?'),
+      findsOneWidget,
+    );
   });
 }
