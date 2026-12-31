@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3be25e7] - 2026-12-31 12:03:09 IST
+
+- **Progression**: `5e6e2ab` --> `3e33e0c` --> `3be25e7`
+- **Old Commit Hash**: `5e6e2ab` (changelog commit: `3e33e0c`)
+- **New Commit Hash**: `3be25e7`
+- **Timestamp (IST)**: `2026-12-31 12:03:09 IST`
+- **Commit Message**: `feat(guides): add Topic Guides hub and Vault-linked detail playbooks`
+
+### Progression Summary
+Implemented GuidesScreen with search, bookmark filter, and Eligibility Checker shortcut.
+Built GuideDetailScreen showing eligibility rules, live Vault matches, step checkboxes, pitfalls, and pro tips.
+
+### Keylogger Report
+Detected session log `2026-12-31__12-00-50.log` in setup/keylogger/Windows/logs/.
+Log contents were intentionally not read for privacy and workflow compliance.
+Commit `3be25e7` reflects the staged VAULTA development changes only.
+
+---
+
 ## [5e6e2ab] - 2026-12-31 11:58:51 IST
 
 - **Progression**: `5434ec5` --> `d1fc828` --> `5e6e2ab`
