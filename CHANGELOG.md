@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c815ddb] - 2026-12-31 12:39:54 IST
+
+- **Progression**: `ca4ccb8` --> `3dbf3be` --> `c815ddb`
+- **Old Commit Hash**: `ca4ccb8` (changelog commit: `3dbf3be`)
+- **New Commit Hash**: `c815ddb`
+- **Timestamp (IST)**: `2026-12-31 12:39:54 IST`
+- **Commit Message**: `feat(guides): add topic category filters and save-to-journal takeaway action`
+
+### Progression Summary
+Added horizontal topic category filters and a plain-English intro banner to GuidesScreen.
+Added a Save Key Takeaway to Journal button on GuideDetailScreen to capture tips directly into the Learning Journal.
+Expanded widget_test.dart to verify Document Details overview fields and Topic Guides filtering (flutter analyze: 0 issues, 21/21 tests passing).
+
+### Keylogger Report
+Detected session log `2026-12-31__12-00-50.log` in setup/keylogger/Windows/logs/.
+Log contents were intentionally not read for privacy and workflow compliance.
+Commit `c815ddb` reflects the staged VAULTA changes only.
+
+---
+
 ## [ca4ccb8] - 2026-12-31 12:39:49 IST
 
 - **Progression**: `5a3c57c` --> `d2470f5` --> `ca4ccb8`
