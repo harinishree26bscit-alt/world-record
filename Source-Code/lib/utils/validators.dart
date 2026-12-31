@@ -24,4 +24,43 @@ abstract final class Validators {
     }
     return null;
   }
+
+  static String? email(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return 'Email address is required';
+    }
+    final pattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+    if (!pattern.hasMatch(trimmed)) {
+      return 'Enter a valid email address';
+    }
+    return null;
+  }
+
+  static String? password(String? value) {
+    final raw = value ?? '';
+    if (raw.isEmpty) {
+      return 'Password is required';
+    }
+    if (raw.length < 8) {
+      return 'Use at least 8 characters';
+    }
+    if (!RegExp(r'[A-Z]').hasMatch(raw)) {
+      return 'Include at least one uppercase letter';
+    }
+    if (!RegExp(r'[0-9]').hasMatch(raw)) {
+      return 'Include at least one number';
+    }
+    return null;
+  }
+
+  static String? confirmPassword(String? value, String expected) {
+    if (value == null || value.isEmpty) {
+      return 'Please confirm your password';
+    }
+    if (value != expected) {
+      return 'Passwords do not match';
+    }
+    return null;
+  }
 }

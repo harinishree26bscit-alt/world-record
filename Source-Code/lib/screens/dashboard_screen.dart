@@ -59,6 +59,16 @@ class DashboardScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
+          if (controller.userProfile != null) ...[
+            Text(
+              'Welcome back, ${controller.userProfile!.firstName}',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.2,
+                  ),
+            ),
+            const SizedBox(height: 10),
+          ],
           ProgressRingCard(
             readiness: controller.overallReadiness,
             verifiedCount: verified,

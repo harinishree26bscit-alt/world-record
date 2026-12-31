@@ -7,6 +7,7 @@ import '../routes/app_routes.dart';
 import '../theme/vault_colors.dart';
 import '../widgets/vaulta_logo.dart';
 import 'onboarding_screen.dart';
+import 'register_screen.dart';
 import 'splash_screen.dart';
 
 /// App preferences, theme switcher, privacy reminder, report export, and VAULTA branding.
@@ -117,6 +118,58 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
+          Card(
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: colors.primary.withValues(alpha: 0.14),
+                child: Icon(
+                  controller.isRegistered
+                      ? Icons.verified_user_rounded
+                      : Icons.person_add_alt_1_rounded,
+                  color: colors.primary,
+                ),
+              ),
+              title: Text(
+                controller.isRegistered
+                    ? controller.userProfile!.fullName
+                    : 'Create Local Account',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: Text(
+                controller.isRegistered
+                    ? controller.userProfile!.email
+                    : 'Secure your profile with name, email, and salted password hash.',
+              ),
+              trailing: controller.isRegistered
+                  ? TextButton(
+                      onPressed: () async {
+                        await controller.removeAccount();
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Local account removed.')),
+                        );
+                      },
+                      child: const Text('Sign out'),
+                    )
+                  : const Icon(Icons.chevron_right_rounded),
+              onTap: controller.isRegistered
+                  ? null
+                  : () => Navigator.of(context).push(
+                        AppRoutes.slide(
+                          RegisterScreen(
+                            controller: controller,
+                            isModal: true,
+                            onRegistered: () {
+                              if (Navigator.of(context).canPop()) {
+                                Navigator.of(context).pop();
+                              }
+                            },
+                          ),
+                        ),
+                      ),
+            ),
+          ),
+          const SizedBox(height: 14),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),

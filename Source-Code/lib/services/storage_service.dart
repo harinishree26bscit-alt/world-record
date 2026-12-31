@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/app_constants.dart';
 import '../models/document_item.dart';
 import '../models/journal_note.dart';
+import '../models/user_profile.dart';
 
 /// Offline-first local persistence wrapper built on SharedPreferences.
 class StorageService {
@@ -102,6 +103,27 @@ class StorageService {
 
   Future<void> saveOnboardingSeen(bool seen) async {
     await _prefs.setBool(AppConstants.keyOnboardingSeen, seen);
+  }
+
+  UserProfile? loadUserProfile() {
+    final raw = _prefs.getString(AppConstants.keyUserProfile);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return UserProfile.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveUserProfile(UserProfile profile) async {
+    await _prefs.setString(
+      AppConstants.keyUserProfile,
+      jsonEncode(profile.toJson()),
+    );
+  }
+
+  Future<void> clearUserProfile() async {
+    await _prefs.remove(AppConstants.keyUserProfile);
   }
 
   Future<void> clearAll() async {

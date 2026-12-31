@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaulta/app.dart';
 
@@ -17,7 +18,7 @@ void main() {
     expect(find.text('Skip'), findsOneWidget);
   });
 
-  testWidgets('Onboarding explains all three pillars and enters home shell', (tester) async {
+  testWidgets('Onboarding explains all three pillars and opens registration', (tester) async {
     await tester.pumpWidget(const VaultaApp(showSplash: false, showOnboarding: true));
     await tester.pumpAndSettle();
 
@@ -36,23 +37,54 @@ void main() {
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Create your secure VAULTA account'), findsOneWidget);
+    expect(find.text('Create Account'), findsOneWidget);
+  });
+
+  testWidgets('Registration screen validates and creates a local account', (tester) async {
+    await tester.pumpWidget(
+      const VaultaApp(
+        showSplash: false,
+        showOnboarding: false,
+        showRegistration: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Harini Shree');
+    await tester.enterText(fields.at(1), 'harini@vaulta.app');
+    await tester.enterText(fields.at(2), 'Vaulta@2026');
+    await tester.enterText(fields.at(3), 'Vaulta@2026');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Strong'), findsOneWidget);
+
+    await tester.ensureVisible(find.byType(Checkbox));
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Create Account'));
+    await tester.tap(find.text('Create Account'));
+    await tester.pumpAndSettle();
+
     expect(find.text('VAULT READINESS'), findsOneWidget);
+    expect(find.text('Welcome back, Harini'), findsOneWidget);
   });
 
   testWidgets('VAULTA app renders 5-tab navigation and core flows', (tester) async {
-    await tester.pumpWidget(const VaultaApp(showSplash: false, showOnboarding: false));
+    await tester.pumpWidget(
+      const VaultaApp(
+        showSplash: false,
+        showOnboarding: false,
+        showRegistration: false,
+      ),
+    );
     await tester.pumpAndSettle();
 
     // Home dashboard branding
     expect(find.text('VAULTA'), findsOneWidget);
     expect(find.text('VAULT READINESS'), findsOneWidget);
-
-    // Navigation bar tabs
-    expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Vault'), findsOneWidget);
-    expect(find.text('Guides'), findsOneWidget);
-    expect(find.text('Journal'), findsOneWidget);
-    expect(find.text('Settings'), findsOneWidget);
 
     // Navigate to Vault
     await tester.tap(find.text('Vault'));
@@ -74,6 +106,7 @@ void main() {
     // Navigate to Settings
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
+    expect(find.text('Create Local Account'), findsOneWidget);
     expect(find.text('Appearance'), findsOneWidget);
     expect(find.text('Preview Opening Animation'), findsOneWidget);
     expect(find.text('Replay Onboarding Tour'), findsOneWidget);

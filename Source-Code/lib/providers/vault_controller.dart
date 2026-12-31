@@ -6,6 +6,8 @@ import '../models/document_item.dart';
 import '../models/eligibility_profile.dart';
 import '../models/journal_note.dart';
 import '../models/topic_guide.dart';
+import '../models/user_profile.dart';
+import '../services/auth_service.dart';
 import '../services/storage_service.dart';
 import '../services/vault_export_service.dart';
 
@@ -24,6 +26,7 @@ class VaultController extends ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.system;
   bool _privacyShieldEnabled = true;
   bool _hasSeenOnboarding = false;
+  UserProfile? _userProfile;
   bool _isInitialized = false;
 
   // Vault filter state
@@ -51,6 +54,8 @@ class VaultController extends ChangeNotifier {
   ThemeMode get themeMode => _themeMode;
   bool get privacyShieldEnabled => _privacyShieldEnabled;
   bool get hasSeenOnboarding => _hasSeenOnboarding;
+  UserProfile? get userProfile => _userProfile;
+  bool get isRegistered => _userProfile != null;
 
   String get vaultQuery => _vaultQuery;
   DocumentCategory? get selectedCategory => _selectedCategory;
@@ -74,6 +79,7 @@ class VaultController extends ChangeNotifier {
     _themeMode = _storage.loadThemeMode();
     _privacyShieldEnabled = _storage.loadPrivacyShield();
     _hasSeenOnboarding = _storage.loadOnboardingSeen();
+    _userProfile = _storage.loadUserProfile();
     _bookmarkedGuides = _storage.loadBookmarkedGuides();
     _guideProgress = _storage.loadGuideProgress();
 
@@ -447,6 +453,28 @@ class VaultController extends ChangeNotifier {
     _hasSeenOnboarding = false;
     notifyListeners();
     await _storage?.saveOnboardingSeen(false);
+  }
+
+  Future<UserProfile> registerAccount({
+    required String fullName,
+    required String email,
+    required String password,
+  }) async {
+    final profile = AuthService.createProfile(
+      fullName: fullName,
+      email: email,
+      password: password,
+    );
+    _userProfile = profile;
+    notifyListeners();
+    await _storage?.saveUserProfile(profile);
+    return profile;
+  }
+
+  Future<void> removeAccount() async {
+    _userProfile = null;
+    notifyListeners();
+    await _storage?.clearUserProfile();
   }
 
   String generateExportReport() {

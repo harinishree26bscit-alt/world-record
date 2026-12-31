@@ -13,6 +13,7 @@ abstract final class AppConstants {
   static const String keyThemeMode = 'vaulta_theme_mode_v1';
   static const String keyPrivacyShield = 'vaulta_privacy_shield_v1';
   static const String keyOnboardingSeen = 'vaulta_onboarding_seen_v1';
+  static const String keyUserProfile = 'vaulta_user_profile_v1';
   static const String keySeeded = 'vaulta_seeded_v1';
 
   // Common storage location presets

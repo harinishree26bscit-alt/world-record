@@ -8,6 +8,7 @@ import 'screens/eligibility_screen.dart';
 import 'screens/guides_screen.dart';
 import 'screens/journal_screen.dart';
 import 'screens/onboarding_screen.dart';
+import 'screens/register_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/vault_screen.dart';
@@ -21,11 +22,13 @@ class VaultaApp extends StatefulWidget {
     this.controller,
     this.showSplash = true,
     this.showOnboarding,
+    this.showRegistration,
   });
 
   final VaultController? controller;
   final bool showSplash;
   final bool? showOnboarding;
+  final bool? showRegistration;
 
   @override
   State<VaultaApp> createState() => _VaultaAppState();
@@ -36,6 +39,7 @@ class _VaultaAppState extends State<VaultaApp> {
   late final bool _ownsController;
   late bool _showingSplash;
   late bool _showingOnboarding;
+  late bool _showingRegistration;
   int _selectedIndex = 0;
 
   @override
@@ -48,6 +52,7 @@ class _VaultaAppState extends State<VaultaApp> {
       _controller.initialize();
     }
     _showingOnboarding = widget.showOnboarding ?? !_controller.hasSeenOnboarding;
+    _showingRegistration = widget.showRegistration ?? false;
   }
 
   @override
@@ -116,11 +121,31 @@ class _VaultaAppState extends State<VaultaApp> {
                             onComplete: () async {
                               await _controller.completeOnboarding();
                               if (mounted) {
-                                setState(() => _showingOnboarding = false);
+                                setState(() {
+                                  _showingOnboarding = false;
+                                  if (!_controller.isRegistered) {
+                                    _showingRegistration = true;
+                                  }
+                                });
                               }
                             },
                           )
-                        : Scaffold(
+                        : _showingRegistration
+                            ? RegisterScreen(
+                                key: const ValueKey('vaulta_register'),
+                                controller: _controller,
+                                onRegistered: () {
+                                  if (mounted) {
+                                    setState(() => _showingRegistration = false);
+                                  }
+                                },
+                                onContinueAsGuest: () {
+                                  if (mounted) {
+                                    setState(() => _showingRegistration = false);
+                                  }
+                                },
+                              )
+                            : Scaffold(
                         key: const ValueKey('vaulta_shell'),
                         body: IndexedStack(index: _selectedIndex, children: screens),
                         bottomNavigationBar: Container(
