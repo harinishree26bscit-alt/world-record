@@ -162,6 +162,29 @@ void main() {
     expect(find.text('Document Storage'), findsOneWidget);
     expect(find.text('VAULT READINESS'), findsOneWidget);
 
+    // Open Profile & Preferences from Dashboard profile card
+    await tester.tap(find.text('Guest Workspace'));
+    await tester.pumpAndSettle();
+    expect(find.text('Profile & Preferences'), findsOneWidget);
+    expect(find.text('ACCOUNT SETTINGS'), findsOneWidget);
+    expect(find.text('PERSONAL PREFERENCES'), findsOneWidget);
+
+    // Open Cloud Sync & Protected Access from Profile
+    await tester.scrollUntilVisible(
+      find.text('Cloud Sync & Protected Access'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cloud Sync & Protected Access'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cloud Sync & Security'), findsOneWidget);
+    expect(find.text('Protected Document Access'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     final homeList = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(find.text('Guidance'), 300, scrollable: homeList);
     expect(find.text('Guidance'), findsOneWidget);

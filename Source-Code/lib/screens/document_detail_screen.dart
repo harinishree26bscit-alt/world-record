@@ -284,6 +284,17 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                             onPressed: () => _moveFolder(doc.folder),
                             visualDensity: VisualDensity.compact,
                           ),
+                          ActionChip(
+                            avatar: Icon(
+                              doc.isProtected ? Icons.lock_rounded : Icons.lock_open_rounded,
+                              size: 15,
+                              color: doc.isProtected ? colors.primary : null,
+                            ),
+                            label: Text(doc.isProtected ? 'Protected' : 'Protect'),
+                            onPressed: () =>
+                                widget.controller.toggleDocumentProtection(doc.id),
+                            visualDensity: VisualDensity.compact,
+                          ),
                           if (doc.isImportant)
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),

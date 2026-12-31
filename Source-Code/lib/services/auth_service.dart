@@ -41,23 +41,33 @@ abstract final class AuthService {
   static UserProfile resetPassword(UserProfile profile, String newPassword) {
     final salt = generateSalt();
     final hash = hashPassword(newPassword, salt);
-    return UserProfile(
-      fullName: profile.fullName,
-      email: profile.email,
+    return profile.copyWith(
       passwordSalt: salt,
       passwordHash: hash,
-      createdAt: profile.createdAt,
     );
   }
 
-  static bool verifyPassword(UserProfile profile, String candidate) {
-    final candidateHash = hashPassword(candidate, profile.passwordSalt);
-    if (candidateHash.length != profile.passwordHash.length) return false;
+  static bool verifySecretHash({
+    required String candidate,
+    required String salt,
+    required String expectedHash,
+  }) {
+    if (salt.isEmpty || expectedHash.isEmpty) return false;
+    final candidateHash = hashPassword(candidate, salt);
+    if (candidateHash.length != expectedHash.length) return false;
     var diff = 0;
     for (var i = 0; i < candidateHash.length; i++) {
-      diff |= candidateHash.codeUnitAt(i) ^ profile.passwordHash.codeUnitAt(i);
+      diff |= candidateHash.codeUnitAt(i) ^ expectedHash.codeUnitAt(i);
     }
     return diff == 0;
+  }
+
+  static bool verifyPassword(UserProfile profile, String candidate) {
+    return verifySecretHash(
+      candidate: candidate,
+      salt: profile.passwordSalt,
+      expectedHash: profile.passwordHash,
+    );
   }
 
   /// Returns a 0–4 password strength score based on length and character classes.

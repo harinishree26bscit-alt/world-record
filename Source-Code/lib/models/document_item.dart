@@ -19,6 +19,7 @@ class DocumentItem {
     this.requirements = const [],
     this.attachedFiles = const [],
     this.isImportant = false,
+    this.isProtected = false,
   });
 
   final String id;
@@ -35,6 +36,7 @@ class DocumentItem {
   final List<String> requirements;
   final List<AttachedFile> attachedFiles;
   final bool isImportant;
+  final bool isProtected;
 
   /// Earliest attached file upload date, falling back to the record's updated date.
   DateTime get uploadDate {
@@ -92,6 +94,7 @@ class DocumentItem {
     List<String>? requirements,
     List<AttachedFile>? attachedFiles,
     bool? isImportant,
+    bool? isProtected,
   }) {
     return DocumentItem(
       id: id ?? this.id,
@@ -108,6 +111,7 @@ class DocumentItem {
       requirements: requirements ?? this.requirements,
       attachedFiles: attachedFiles ?? this.attachedFiles,
       isImportant: isImportant ?? this.isImportant,
+      isProtected: isProtected ?? this.isProtected,
     );
   }
 
@@ -126,6 +130,7 @@ class DocumentItem {
         'requirements': requirements,
         'attachedFiles': attachedFiles.map((f) => f.toJson()).toList(),
         'isImportant': isImportant,
+        'isProtected': isProtected,
       };
 
   factory DocumentItem.fromJson(Map<String, dynamic> json) {
@@ -152,6 +157,7 @@ class DocumentItem {
               .toList() ??
           const [],
       isImportant: json['isImportant'] as bool? ?? false,
+      isProtected: json['isProtected'] as bool? ?? false,
     );
   }
 }

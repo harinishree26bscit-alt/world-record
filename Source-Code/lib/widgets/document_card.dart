@@ -63,6 +63,11 @@ class DocumentCard extends StatelessWidget {
                                 ),
                           ),
                         ),
+                        if (document.isProtected)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 4),
+                            child: Icon(Icons.lock_rounded, size: 16, color: colors.primary),
+                          ),
                         if (document.isImportant)
                           Padding(
                             padding: const EdgeInsets.only(left: 4),

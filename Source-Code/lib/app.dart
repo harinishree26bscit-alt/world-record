@@ -97,6 +97,12 @@ class _VaultaAppState extends State<VaultaApp> {
                   onOpenTab: (index) => setState(() => _selectedIndex = index),
                   onAddDocument: () => _openAddDocument(navContext),
                   onOpenEligibility: () => _openEligibility(navContext),
+                  onLoggedOut: () {
+                    setState(() {
+                      _selectedIndex = 0;
+                      _showingLogin = true;
+                    });
+                  },
                 ),
                 VaultScreen(controller: _controller),
                 GuidesScreen(

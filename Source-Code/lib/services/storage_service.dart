@@ -5,8 +5,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_constants.dart';
 import '../models/activity_record.dart';
+import '../models/document_category.dart';
 import '../models/document_item.dart';
 import '../models/journal_note.dart';
+import '../models/sync_snapshot.dart';
 import '../models/user_profile.dart';
 
 /// Offline-first local persistence wrapper built on SharedPreferences.
@@ -159,6 +161,83 @@ class StorageService {
 
   Future<void> saveSessionActive(bool active) async {
     await _prefs.setBool(AppConstants.keySessionActive, active);
+  }
+
+  String loadDefaultFolder() =>
+      _prefs.getString(AppConstants.keyDefaultFolder) ?? 'General';
+
+  Future<void> saveDefaultFolder(String folder) async {
+    await _prefs.setString(AppConstants.keyDefaultFolder, folder);
+  }
+
+  DocumentCategory loadDefaultCategory() => DocumentCategory.fromId(
+        _prefs.getString(AppConstants.keyDefaultCategory) ?? 'personal',
+      );
+
+  Future<void> saveDefaultCategory(DocumentCategory category) async {
+    await _prefs.setString(AppConstants.keyDefaultCategory, category.id);
+  }
+
+  int loadExpiryWarningDays() =>
+      _prefs.getInt(AppConstants.keyExpiryWarningDays) ??
+      AppConstants.expiryWarningDays;
+
+  Future<void> saveExpiryWarningDays(int days) async {
+    await _prefs.setInt(AppConstants.keyExpiryWarningDays, days);
+  }
+
+  CloudProviderOption loadSyncProvider() => CloudProviderOption.fromId(
+        _prefs.getString(AppConstants.keySyncProvider) ?? 'encrypted_bundle',
+      );
+
+  Future<void> saveSyncProvider(CloudProviderOption provider) async {
+    await _prefs.setString(AppConstants.keySyncProvider, provider.id);
+  }
+
+  bool loadAutoSync() => _prefs.getBool(AppConstants.keyAutoSync) ?? false;
+
+  Future<void> saveAutoSync(bool enabled) async {
+    await _prefs.setBool(AppConstants.keyAutoSync, enabled);
+  }
+
+  SyncEnvelope? loadSyncEnvelope() {
+    final raw = _prefs.getString(AppConstants.keySyncEnvelope);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return SyncEnvelope.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveSyncEnvelope(SyncEnvelope envelope) async {
+    await _prefs.setString(
+      AppConstants.keySyncEnvelope,
+      jsonEncode(envelope.toJson()),
+    );
+  }
+
+  Future<void> clearSyncEnvelope() async {
+    await _prefs.remove(AppConstants.keySyncEnvelope);
+  }
+
+  (String, String)? loadVaultPinCredentials() {
+    final salt = _prefs.getString(AppConstants.keyVaultPinSalt);
+    final hash = _prefs.getString(AppConstants.keyVaultPinHash);
+    if (salt == null || hash == null || salt.isEmpty || hash.isEmpty) {
+      return null;
+    }
+    return (salt, hash);
+  }
+
+  Future<void> saveVaultPinCredentials(String salt, String hash) async {
+    await _prefs.setString(AppConstants.keyVaultPinSalt, salt);
+    await _prefs.setString(AppConstants.keyVaultPinHash, hash);
+  }
+
+  Future<void> clearVaultPinCredentials() async {
+    await _prefs.remove(AppConstants.keyVaultPinSalt);
+    await _prefs.remove(AppConstants.keyVaultPinHash);
   }
 
   Future<void> clearAll() async {

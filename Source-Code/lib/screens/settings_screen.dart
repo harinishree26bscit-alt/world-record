@@ -8,12 +8,13 @@ import '../theme/vault_colors.dart';
 import '../widgets/vaulta_logo.dart';
 import 'activity_history_screen.dart';
 import 'bookmarked_guides_screen.dart';
+import 'cloud_sync_screen.dart';
 import 'faq_screen.dart';
 import 'login_screen.dart';
 import 'onboarding_screen.dart';
 import 'printable_summary_screen.dart';
+import 'profile_screen.dart';
 import 'progress_tracker_screen.dart';
-import 'register_screen.dart';
 import 'splash_screen.dart';
 
 /// App preferences, theme switcher, privacy reminder, report export, and VAULTA branding.
@@ -178,36 +179,14 @@ class SettingsScreen extends StatelessWidget {
                       label: const Text('Log Out'),
                     )
                   : const Icon(Icons.chevron_right_rounded),
-              onTap: controller.isRegistered
-                  ? null
-                  : () => Navigator.of(context).push(
-                        AppRoutes.slide(
-                          RegisterScreen(
-                            controller: controller,
-                            isModal: true,
-                            onRegistered: () {
-                              if (Navigator.of(context).canPop()) {
-                                Navigator.of(context).pop();
-                              }
-                            },
-                            onSwitchToLogin: () {
-                              Navigator.of(context).pushReplacement(
-                                AppRoutes.slide(
-                                  LoginScreen(
-                                    controller: controller,
-                                    isModal: true,
-                                    onLoggedIn: () {
-                                      if (Navigator.of(context).canPop()) {
-                                        Navigator.of(context).pop();
-                                      }
-                                    },
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ),
+              onTap: () => Navigator.of(context).push(
+                AppRoutes.slide(
+                  ProfileScreen(
+                    controller: controller,
+                    onLoggedOut: onLoggedOut,
+                  ),
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 14),
@@ -261,6 +240,18 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   value: controller.privacyShieldEnabled,
                   onChanged: controller.setPrivacyShield,
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.cloud_done_outlined, color: colors.primary),
+                  title: const Text('Cloud Sync & Protected Access'),
+                  subtitle: const Text(
+                    'Encrypted backup snapshots & Vault PIN protection.',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    AppRoutes.slide(CloudSyncScreen(controller: controller)),
+                  ),
                 ),
                 const Divider(height: 1),
                 ListTile(

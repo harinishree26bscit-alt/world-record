@@ -9,9 +9,11 @@ import '../models/document_item.dart';
 import '../models/eligibility_profile.dart';
 import '../models/journal_note.dart';
 import '../models/service_info.dart';
+import '../models/sync_snapshot.dart';
 import '../models/topic_guide.dart';
 import '../models/user_profile.dart';
 import '../services/auth_service.dart';
+import '../services/cloud_sync_service.dart';
 import '../services/file_vault_service.dart';
 import '../services/storage_service.dart';
 import '../services/vault_export_service.dart';
@@ -35,6 +37,15 @@ class VaultController extends ChangeNotifier {
   bool _hasSeenOnboarding = false;
   UserProfile? _userProfile;
   bool _isLoggedIn = false;
+  String _defaultFolder = 'General';
+  DocumentCategory _defaultCategory = DocumentCategory.personal;
+  int _expiryWarningDays = AppConstants.expiryWarningDays;
+  CloudProviderOption _syncProvider = CloudProviderOption.encryptedBundle;
+  bool _autoSyncEnabled = false;
+  SyncEnvelope? _lastSyncEnvelope;
+  String? _vaultPinSalt;
+  String? _vaultPinHash;
+  final Set<String> _unlockedDocumentIds = {};
   bool _isInitialized = false;
 
   // Vault filter state
@@ -73,6 +84,22 @@ class VaultController extends ChangeNotifier {
   UserProfile? get userProfile => _userProfile;
   bool get isRegistered => _userProfile != null;
   bool get isLoggedIn => _isLoggedIn;
+  String get defaultFolder => _defaultFolder;
+  DocumentCategory get defaultCategory => _defaultCategory;
+  int get expiryWarningDays => _expiryWarningDays;
+  CloudProviderOption get syncProvider => _syncProvider;
+  bool get autoSyncEnabled => _autoSyncEnabled;
+  SyncEnvelope? get lastSyncEnvelope => _lastSyncEnvelope;
+  bool get hasVaultPin =>
+      _vaultPinSalt != null &&
+      _vaultPinHash != null &&
+      _vaultPinSalt!.isNotEmpty &&
+      _vaultPinHash!.isNotEmpty;
+  int get protectedDocumentsCount =>
+      _documents.where((d) => d.isProtected).length;
+  int get unlockedProtectedCount => _documents
+      .where((d) => d.isProtected && _unlockedDocumentIds.contains(d.id))
+      .length;
 
   String get vaultQuery => _vaultQuery;
   DocumentCategory? get selectedCategory => _selectedCategory;
@@ -122,6 +149,17 @@ class VaultController extends ChangeNotifier {
     _hasSeenOnboarding = _storage.loadOnboardingSeen();
     _userProfile = _storage.loadUserProfile();
     _isLoggedIn = _userProfile != null && _storage.loadSessionActive();
+    _defaultFolder = _storage.loadDefaultFolder();
+    _defaultCategory = _storage.loadDefaultCategory();
+    _expiryWarningDays = _storage.loadExpiryWarningDays();
+    _syncProvider = _storage.loadSyncProvider();
+    _autoSyncEnabled = _storage.loadAutoSync();
+    _lastSyncEnvelope = _storage.loadSyncEnvelope();
+    final pinCreds = _storage.loadVaultPinCredentials();
+    if (pinCreds != null) {
+      _vaultPinSalt = pinCreds.$1;
+      _vaultPinHash = pinCreds.$2;
+    }
     _bookmarkedGuides = _storage.loadBookmarkedGuides();
     _guideProgress = _storage.loadGuideProgress();
     _serviceChecklists = _storage.loadServiceChecklists();
@@ -795,8 +833,244 @@ class VaultController extends ChangeNotifier {
 
   Future<void> logout() async {
     _isLoggedIn = false;
+    _unlockedDocumentIds.clear();
     notifyListeners();
     await _storage?.saveSessionActive(false);
+  }
+
+  // --- Profile & Personal Preferences ---
+
+  Future<void> setDefaultFolder(String folder) async {
+    _defaultFolder = folder.trim().isEmpty ? 'General' : folder.trim();
+    notifyListeners();
+    await _storage?.saveDefaultFolder(_defaultFolder);
+  }
+
+  Future<void> setDefaultCategory(DocumentCategory category) async {
+    _defaultCategory = category;
+    notifyListeners();
+    await _storage?.saveDefaultCategory(category);
+  }
+
+  Future<void> setExpiryWarningDays(int days) async {
+    _expiryWarningDays = days;
+    notifyListeners();
+    await _storage?.saveExpiryWarningDays(days);
+  }
+
+  Future<void> updateProfileDetails({
+    required String fullName,
+    required String email,
+    String phone = '',
+    String bio = '',
+  }) async {
+    final existing = _userProfile;
+    if (existing == null) return;
+    final updated = existing.copyWith(
+      fullName: fullName.trim(),
+      email: email.trim().toLowerCase(),
+      phone: phone.trim(),
+      bio: bio.trim(),
+    );
+    _userProfile = updated;
+    notifyListeners();
+    await _storage?.saveUserProfile(updated);
+  }
+
+  Future<bool> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final profile = _userProfile;
+    if (profile == null) return false;
+    if (!AuthService.verifyPassword(profile, currentPassword)) {
+      return false;
+    }
+    final updated = AuthService.resetPassword(profile, newPassword);
+    _userProfile = updated;
+    notifyListeners();
+    await _storage?.saveUserProfile(updated);
+    return true;
+  }
+
+  // --- Protected Document Access (Salted SHA-256 PIN) ---
+
+  bool isDocumentLocked(DocumentItem doc) {
+    if (!doc.isProtected) return false;
+    if (!hasVaultPin && !isRegistered) return false;
+    return !_unlockedDocumentIds.contains(doc.id);
+  }
+
+  Future<void> setVaultPin(String pin) async {
+    final salt = AuthService.generateSalt();
+    final hash = AuthService.hashPassword(pin, salt);
+    _vaultPinSalt = salt;
+    _vaultPinHash = hash;
+    _unlockedDocumentIds.clear();
+    notifyListeners();
+    await _storage?.saveVaultPinCredentials(salt, hash);
+  }
+
+  Future<void> removeVaultPin() async {
+    _vaultPinSalt = null;
+    _vaultPinHash = null;
+    _unlockedDocumentIds.clear();
+    notifyListeners();
+    await _storage?.clearVaultPinCredentials();
+  }
+
+  bool verifyVaultPin(String candidate) {
+    if (!hasVaultPin) return false;
+    return AuthService.verifySecretHash(
+      candidate: candidate,
+      salt: _vaultPinSalt!,
+      expectedHash: _vaultPinHash!,
+    );
+  }
+
+  bool verifyProtectionCredential(String candidate) {
+    if (verifyVaultPin(candidate)) return true;
+    final profile = _userProfile;
+    if (profile != null && AuthService.verifyPassword(profile, candidate)) {
+      return true;
+    }
+    return false;
+  }
+
+  void unlockDocument(String documentId) {
+    _unlockedDocumentIds.add(documentId);
+    notifyListeners();
+  }
+
+  void lockDocument(String documentId) {
+    _unlockedDocumentIds.remove(documentId);
+    notifyListeners();
+  }
+
+  void lockAllProtectedDocuments() {
+    _unlockedDocumentIds.clear();
+    notifyListeners();
+  }
+
+  Future<void> toggleDocumentProtection(String documentId) async {
+    final doc = findDocumentById(documentId);
+    if (doc == null) return;
+    final nextProtected = !doc.isProtected;
+    if (!nextProtected) {
+      _unlockedDocumentIds.remove(documentId);
+    } else {
+      _unlockedDocumentIds.add(documentId);
+    }
+    await updateDocument(
+      doc.copyWith(isProtected: nextProtected, updatedAt: DateTime.now()),
+    );
+  }
+
+  // --- Secure Cloud Sync Envelope ---
+
+  Future<void> setSyncProvider(CloudProviderOption provider) async {
+    _syncProvider = provider;
+    notifyListeners();
+    await _storage?.saveSyncProvider(provider);
+  }
+
+  Future<void> setAutoSyncEnabled(bool enabled) async {
+    _autoSyncEnabled = enabled;
+    notifyListeners();
+    await _storage?.saveAutoSync(enabled);
+  }
+
+  Future<SyncEnvelope> createEncryptedSyncSnapshot({
+    required String passphrase,
+  }) async {
+    final payload = <String, dynamic>{
+      'documents': _documents.map((d) => d.toJson()).toList(),
+      'notes': _notes.map((n) => n.toJson()).toList(),
+      'bookmarkedGuides': _bookmarkedGuides.toList(),
+      'guideProgress': _guideProgress.map(
+        (k, v) => MapEntry(k, v.toList()..sort()),
+      ),
+      'serviceChecklists': _serviceChecklists.map(
+        (k, v) => MapEntry(k, v.toList()..sort()),
+      ),
+    };
+    final envelope = CloudSyncService.encryptSnapshot(
+      payload: payload,
+      passphrase: passphrase,
+      providerLabel: _syncProvider.label,
+      itemCount: _documents.length,
+      noteCount: _notes.length,
+    );
+    _lastSyncEnvelope = envelope;
+    await _storage?.saveSyncEnvelope(envelope);
+    await _recordActivityInternal(
+      type: ActivityType.taskCompleted,
+      title: 'Encrypted Sync Snapshot',
+      subtitle:
+          '${envelope.itemCount} records encrypted for ${_syncProvider.label} (${envelope.shortChecksum})',
+      categoryLabel: 'Security',
+    );
+    notifyListeners();
+    return envelope;
+  }
+
+  bool verifyLastSyncIntegrity(String passphrase) {
+    final env = _lastSyncEnvelope;
+    if (env == null) return false;
+    return CloudSyncService.verifyEnvelopeIntegrity(env, passphrase);
+  }
+
+  Future<bool> restoreFromEncryptedSnapshot({
+    required String passphrase,
+    SyncEnvelope? sourceEnvelope,
+  }) async {
+    final envelope = sourceEnvelope ?? _lastSyncEnvelope;
+    if (envelope == null) return false;
+    try {
+      final data = CloudSyncService.decryptSnapshot(envelope, passphrase);
+      final rawDocs = data['documents'] as List<dynamic>? ?? const [];
+      final rawNotes = data['notes'] as List<dynamic>? ?? const [];
+      _documents = rawDocs
+          .map((e) => DocumentItem.fromJson(e as Map<String, dynamic>))
+          .toList();
+      _notes = rawNotes
+          .map((e) => JournalNote.fromJson(e as Map<String, dynamic>))
+          .toList();
+
+      final rawBookmarks = data['bookmarkedGuides'] as List<dynamic>?;
+      if (rawBookmarks != null) {
+        _bookmarkedGuides = rawBookmarks.map((e) => e.toString()).toSet();
+      }
+      final rawProgress = data['guideProgress'] as Map<String, dynamic>?;
+      if (rawProgress != null) {
+        _guideProgress = rawProgress.map(
+          (k, v) => MapEntry(k, (v as List<dynamic>).map((e) => e as int).toSet()),
+        );
+      }
+      final rawChecklists = data['serviceChecklists'] as Map<String, dynamic>?;
+      if (rawChecklists != null) {
+        _serviceChecklists = rawChecklists.map(
+          (k, v) => MapEntry(
+            k,
+            (v as List<dynamic>).map((e) => e.toString()).toSet(),
+          ),
+        );
+      }
+
+      _unlockedDocumentIds.clear();
+      await _persistAll();
+      await _recordActivityInternal(
+        type: ActivityType.taskCompleted,
+        title: 'Restored Encrypted Backup',
+        subtitle:
+            'Verified HMAC & restored ${_documents.length} records (${envelope.shortChecksum})',
+        categoryLabel: 'Security',
+      );
+      notifyListeners();
+      return true;
+    } on FormatException {
+      return false;
+    }
   }
 
   Future<bool> resetPassword({

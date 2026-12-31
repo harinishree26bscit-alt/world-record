@@ -8,7 +8,9 @@ import '../widgets/document_actions.dart';
 import '../widgets/document_card.dart';
 import '../widgets/document_preview_sheet.dart';
 import '../widgets/empty_state_view.dart';
+import '../widgets/protected_access_dialog.dart';
 import '../widgets/vault_filter_bar.dart';
+import 'cloud_sync_screen.dart';
 import 'document_detail_screen.dart';
 import 'document_form_sheet.dart';
 
@@ -59,6 +61,17 @@ class _VaultScreenState extends State<VaultScreen> {
       appBar: AppBar(
         title: const Text('Document Vault'),
         actions: [
+          IconButton(
+            tooltip: 'Cloud Sync & Security',
+            onPressed: () => Navigator.of(context).push(
+              AppRoutes.slide(CloudSyncScreen(controller: c)),
+            ),
+            icon: Icon(
+              c.protectedDocumentsCount > 0
+                  ? Icons.cloud_done_outlined
+                  : Icons.cloud_outlined,
+            ),
+          ),
           IconButton(
             tooltip: 'Upload & add document',
             onPressed: () => DocumentFormSheet.show(
@@ -211,11 +224,19 @@ class _VaultScreenState extends State<VaultScreen> {
                       final doc = items[index];
                       return DocumentCard(
                         document: doc,
-                        onTap: () => Navigator.of(context).push(
-                          AppRoutes.slide(
-                            DocumentDetailScreen(controller: c, documentId: doc.id),
-                          ),
-                        ),
+                        onTap: () async {
+                          final ok = await ProtectedAccessDialog.ensureUnlocked(
+                            context,
+                            controller: c,
+                            document: doc,
+                          );
+                          if (!ok || !context.mounted) return;
+                          Navigator.of(context).push(
+                            AppRoutes.slide(
+                              DocumentDetailScreen(controller: c, documentId: doc.id),
+                            ),
+                          );
+                        },
                         onCycleStatus: () => c.cycleDocumentStatus(doc.id),
                         trailing: PopupMenuButton<String>(
                           tooltip: 'Document actions',

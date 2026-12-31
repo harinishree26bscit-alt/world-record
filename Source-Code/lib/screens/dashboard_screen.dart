@@ -16,6 +16,7 @@ import 'activity_history_screen.dart';
 import 'document_detail_screen.dart';
 import 'guide_detail_screen.dart';
 import 'note_form_sheet.dart';
+import 'profile_screen.dart';
 import 'progress_tracker_screen.dart';
 import 'service_info_screen.dart';
 
@@ -47,12 +48,14 @@ class DashboardScreen extends StatelessWidget {
     required this.onOpenTab,
     required this.onAddDocument,
     required this.onOpenEligibility,
+    this.onLoggedOut,
   });
 
   final VaultController controller;
   final ValueChanged<int> onOpenTab;
   final VoidCallback onAddDocument;
   final VoidCallback onOpenEligibility;
+  final VoidCallback? onLoggedOut;
 
   List<_ActivityEntry> _buildRecentActivities(BuildContext context) {
     final vc = context.vaultColors;
@@ -150,7 +153,14 @@ class DashboardScreen extends StatelessWidget {
           // 1. PROFILE SECTION
           Card(
             child: InkWell(
-              onTap: () => onOpenTab(4),
+              onTap: () => Navigator.of(context).push(
+                AppRoutes.slide(
+                  ProfileScreen(
+                    controller: controller,
+                    onLoggedOut: onLoggedOut,
+                  ),
+                ),
+              ),
               borderRadius: BorderRadius.circular(20),
               child: Padding(
                 padding: const EdgeInsets.all(14),

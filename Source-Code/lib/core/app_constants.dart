@@ -17,6 +17,14 @@ abstract final class AppConstants {
   static const String keyOnboardingSeen = 'vaulta_onboarding_seen_v1';
   static const String keyUserProfile = 'vaulta_user_profile_v1';
   static const String keySessionActive = 'vaulta_session_active_v1';
+  static const String keyDefaultFolder = 'vaulta_default_folder_v1';
+  static const String keyDefaultCategory = 'vaulta_default_category_v1';
+  static const String keyExpiryWarningDays = 'vaulta_expiry_warning_days_v1';
+  static const String keySyncEnvelope = 'vaulta_sync_envelope_v1';
+  static const String keySyncProvider = 'vaulta_sync_provider_v1';
+  static const String keyAutoSync = 'vaulta_auto_sync_v1';
+  static const String keyVaultPinSalt = 'vaulta_pin_salt_v1';
+  static const String keyVaultPinHash = 'vaulta_pin_hash_v1';
   static const String keySeeded = 'vaulta_seeded_v1';
 
   // Common storage location presets

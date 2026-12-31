@@ -73,6 +73,7 @@ class _DocumentFormSheetState extends State<DocumentFormSheet> {
   late List<AttachedFile> _files;
   DateTime? _expiryDate;
   late bool _isImportant;
+  late bool _isProtected;
   bool _picking = false;
 
   @override
@@ -85,11 +86,12 @@ class _DocumentFormSheetState extends State<DocumentFormSheet> {
     _issuerController = TextEditingController(text: e?.issuingAuthority ?? '');
     _refController = TextEditingController(text: e?.referenceNumber ?? '');
     _folderController = TextEditingController(
-      text: e?.folder ?? widget.initialFolder ?? 'General',
+      text: e?.folder ?? widget.initialFolder ?? widget.controller.defaultFolder,
     );
     _notesController = TextEditingController(text: e?.notes ?? '');
     _reqsController = TextEditingController(text: e?.requirements.join('\n') ?? '');
-    _category = e?.category ?? widget.initialCategory ?? DocumentCategory.personal;
+    _category =
+        e?.category ?? widget.initialCategory ?? widget.controller.defaultCategory;
     _status = e?.status ?? DocumentStatus.ready;
     _location = e?.storageLocation.isNotEmpty == true
         ? e!.storageLocation
@@ -97,6 +99,7 @@ class _DocumentFormSheetState extends State<DocumentFormSheet> {
     _files = [...?e?.attachedFiles];
     _expiryDate = e?.expiryDate;
     _isImportant = e?.isImportant ?? false;
+    _isProtected = e?.isProtected ?? false;
 
     if (widget.autoPickFile && widget.existing == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _pickFile());
@@ -174,6 +177,7 @@ class _DocumentFormSheetState extends State<DocumentFormSheet> {
       requirements: reqs,
       attachedFiles: _files,
       isImportant: _isImportant,
+      isProtected: _isProtected,
       updatedAt: DateTime.now(),
     );
 
@@ -384,6 +388,13 @@ class _DocumentFormSheetState extends State<DocumentFormSheet> {
               subtitle: const Text('Pin importance star in your Vault'),
               value: _isImportant,
               onChanged: (v) => setState(() => _isImportant = v),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Protect Document Access'),
+              subtitle: const Text('Require Vault PIN or password before opening'),
+              value: _isProtected,
+              onChanged: (v) => setState(() => _isProtected = v),
             ),
             const SizedBox(height: 8),
             TextFormField(
