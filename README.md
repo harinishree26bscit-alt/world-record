@@ -1,99 +1,64 @@
-# <App Name>
+# VAULTA
 
-> **Chest No:** `<Chest Number>`  
-> **Platform:** Android (Flutter)  
-> **Latest Release:** `v1.0.0` — `apk/<AppName>.apk`  
-> **Status:** `<Completed / Prototype / In Progress>`
+> **Tagline:** Modern Document Vault & Guidance Hub  
+> **Platform:** Android & Web (Flutter, Material 3)  
+> **Package ID:** `com.vaulta.app`  
+> **Version:** `v1.0.0`  
+> **Status:** Complete offline-first prototype
 
 ---
 
 ## Description
 
-<!-- Write a clear, engaging 6–8 line description covering:
-  1. What the app is and the real-world problem it solves.
-  2. Who the target users are.
-  3. Core workflows (what a user can actually do end-to-end).
-  4. What makes the experience smooth, safe, or practical.
-  5. Whether it runs offline/locally or connects to a backend.
-  6. The overall design approach (e.g., accessible Material 3 UI). -->
+Accessing or understanding document storage often takes time when eligibility rules, required records, or verification processes are unclear. **VAULTA** brings relevant service information, document tracking, and learning notes together in one calm, premium workspace.
 
-`<Line 1: Introduce the app and the problem it addresses.>`
-`<Line 2: Explain who the primary users are and how they benefit.>`
-`<Line 3: Describe the core end-to-end workflow.>`
-`<Line 4: Highlight key capabilities such as search, filtering, tracking, or alerts.>`
-`<Line 5: Explain data storage/persistence and offline support.>`
-`<Line 6: Mention the UI/UX design focus (accessibility, clarity, light/dark mode).>`
-`<Line 7: Note privacy, validation, or safety safeguards included.>`
-`<Line 8: Summarize the current scope (e.g., local demo vs. live multi-user backend).>`
+Users can organize personal documents across 8 categories (Identity, Education, Financial, Property, Healthcare, Travel, Legal, Business), track expiry dates and readiness statuses, follow topic-specific guidance playbooks linked live to their Vault, verify eligibility before applying, and record key insights or completed steps in an offline Learning Journal.
+
+Everything runs **100% offline / on-device** with `shared_preferences` JSON persistence, Material 3 light and dark themes, and a custom geometric VAULTA logo.
 
 ---
 
 ## Outcome
 
-<!-- Summarize the concrete results achieved by this application in 3–5 lines or bullets. -->
-
-- **User Impact:** `<How the app simplifies, speeds up, or improves the target task.>`
-- **Functional Deliverable:** `<Fully working Flutter prototype with X screens, local persistence, and release APK.>`
-- **Quality & Reliability:** `<Verified with flutter analyze, unit/widget tests, and device/emulator testing.>`
+- **Unified Preparation Hub:** Combines document organization, eligibility checklists, topic guides, and progress notes inside one structured app.
+- **Practical Readiness Tracking:** Live readiness percentage ring, 90-day expiry alerts, and Vault-matched document verification inside guides and eligibility checks.
+- **Premium Android Identity:** Custom `1024×1024` geometric folded-document shield logo (`assets/icon.png`), adaptive Android launcher icons, midnight-navy splash screen, and crisp vector `VaultaLogo` branding.
+- **Verified Quality:** Clean `flutter analyze` check and automated unit + widget tests covering models, state controller, and 5-tab navigation.
 
 ---
 
 ## Technology Used
 
-| Category | Technology / Tool |
-|---|---|
-| **Framework & Language** | Flutter, Dart |
-| **UI & Design** | Material 3 (`ThemeData`, light/dark themes, responsive layout) |
-| **State Management** | `<e.g., Provider / Riverpod / ChangeNotifier>` |
-| **Local Storage / DB** | `<e.g., SQLite (sqflite) / SharedPreferences / Hive>` |
-| **Media & Device APIs** | `<e.g., image_picker, path_provider, notifications, location>` |
+| Category | Technology |
+| --- | --- |
+| **Framework & Language** | Flutter 3.50.4, Dart 3.14.4 |
+| **UI & Design** | Material 3 (`material_ui`), Light & Dark themes, `VaultColors` ThemeExtension |
+| **State Management** | `ChangeNotifier` (`VaultController`) + `ListenableBuilder` |
+| **Local Persistence** | `shared_preferences` (JSON, offline-first) |
+| **Branding & Icons** | Custom `assets/icon.png` + `flutter_launcher_icons` + `CustomPainter` `VaultaLogo` |
 | **Testing & Quality** | `flutter_test`, `flutter analyze` |
-| **Version Control** | Git, GitHub (`commit-progression-changelog-builder` workflow) |
+| **Version Control** | Git, GitHub (2-commit progression workflow with `CHANGELOG.md`) |
 
 ---
 
 ## Key Features
 
-- **<Feature 1 Name>:** `<1–2 line explanation of what it does and why it matters.>`
-- **<Feature 2 Name>:** `<1–2 line explanation.>`
-- **<Feature 3 Name>:** `<1–2 line explanation.>`
-- **<Feature 4 Name>:** `<1–2 line explanation.>`
-- **<Feature 5 Name>:** `<1–2 line explanation.>`
-- **<Feature 6 Name>:** `<1–2 line explanation.>`
+- **Home Dashboard:** Hero readiness ring, status KPI tiles (Verified / Ready / Missing), quick actions, 90-day expiry warning banner, horizontal category readiness strip, and recommended next steps.
+- **Document Vault:** Full offline CRUD, live search, category & status filtering, sorting (Updated / Name / Expiry / Status), storage location presets, verification checklists, and one-tap status cycling.
+- **Topic Guides:** 6 curated playbooks (Identity & KYC, Passport & Travel, Higher Education & Scholarships, Tax & Financial, Property & Rental, Healthcare & Emergency) with eligibility criteria, Vault-linked required docs, interactive step checklists, common pitfalls, pro tips, and bookmarking.
+- **Eligibility & Readiness Checker:** Interactive scenario evaluator matching your stored documents and confirmed eligibility rules into a live readiness score.
+- **Learning Journal:** Record insights, action items, reminders, and completed milestones with tags, pinning, completion toggles, search, and clipboard summary export.
+- **Settings & Privacy:** System / Light / Dark theme picker, Offline Privacy Shield reminder toggle, Vault snapshot export, starter data reset, and About VAULTA branding card.
 
 ---
 
-## Screenshots
+## App Icon
 
-<!-- Replace or add screenshots saved inside assets/screenshots/ -->
+| VAULTA Icon (`1024×1024`) |
+| :---: |
+| ![VAULTA Logo](assets/icon.png) |
 
-| App Shell | `<Screen 2>` | `<Screen 3>` |
-| :---: | :---: | :---: |
-| ![App Shell](assets/screenshots/01-app-shell.png) | `<!-- assets/screenshots/02-...png -->` | `<!-- assets/screenshots/03-...png -->` |
-
----
-
-## App Icon (Optional)
-
-To set a custom Android app icon:
-1. Upload a square PNG image to `assets/icon.png` (recommended `1024×1024`).
-2. Run inside `Source-Code/`:
-   ```bash
-   flutter pub get
-   dart run flutter_launcher_icons
-   ```
-3. Rebuild the app/APK.
-
-> **No image?** Just leave it — if `assets/icon.png` isn't added, the default Flutter icon stays as-is and nothing breaks.
-
----
-
-## Latest Release & APK
-
-- **Version:** `v1.0.0`
-- **Build Command:** `flutter build apk --release`
-- **APK File:** [`apk/`](apk/) → `apk/<AppName>.apk`
-- **Changelog Entry:** See the top section of [CHANGELOG.md](CHANGELOG.md) for the latest release notes and commit progression.
+Generated adaptive Android launcher icons are configured in `Source-Code/pubspec.yaml` via `flutter_launcher_icons` and output to `Source-Code/android/app/src/main/res/`.
 
 ---
 
@@ -101,67 +66,49 @@ To set a custom Android app icon:
 
 ```text
 .
-├── Source-Code/        # Flutter application (lib/, android/, web/, test/, pubspec.yaml)
-├── apk/                # Compiled release APK build output
+├── Source-Code/
+│   ├── lib/
+│   │   ├── core/          # AppConstants & curated SampleData
+│   │   ├── models/        # DocumentItem, TopicGuide, JournalNote, Eligibility models
+│   │   ├── providers/     # VaultController state management
+│   │   ├── routes/        # Shared slide/fade transitions
+│   │   ├── screens/       # 10 screens & modal editors
+│   │   ├── services/      # StorageService & VaultExportService
+│   │   ├── theme/         # AppTheme & VaultColors design tokens
+│   │   ├── utils/         # DateFormatters & Validators
+│   │   ├── widgets/       # VaultaLogo, ProgressRingCard, cards, badges
+│   │   ├── app.dart       # VaultaApp root & 5-tab NavigationBar
+│   │   └── main.dart      # App entrypoint
+│   └── test/              # Unit and widget test suite
 ├── assets/
-│   └── screenshots/    # App screenshots embedded in README & documentation
-├── .agents/            # Commit progression changelog builder skill
-├── setup/              # Setup scripts (setup.ps1, setup.sh) & workflow instructions
-├── CHANGELOG.md        # Two-commit progression log & release history
-└── README.md           # Project overview & latest release documentation
+│   ├── icon.png           # Master 1024x1024 VAULTA logo
+│   └── screenshots/
+├── IMPLEMENTATION_PLAN.md # Architecture & milestone roadmap
+├── CHANGELOG.md           # Two-commit progression history
+└── README.md
 ```
 
 ---
 
-## Getting Started (How to Run)
+## Getting Started
 
-### Prerequisites
-- Flutter SDK (latest stable)
-- Android Studio / Android SDK & JDK (for Android builds)
-- Git
-
-### Run Locally
-```bash
-# 1. Clone the repository
-git clone <your-repo-url>
-cd <repo-folder>
-
-# 2. Install Flutter dependencies
+```powershell
 cd Source-Code
 flutter pub get
-
-# 3. Run the app
+flutter analyze
+flutter test
 flutter run
 ```
 
-### Build Release APK
-```bash
+To build a release Android APK:
+
+```powershell
 cd Source-Code
 flutter build apk --release
 ```
-Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-release.apk` into `apk/<AppName>.apk`.
-
----
-
-## Testing & Verification
-
-| Check | Command | Result |
-|---|---|---|
-| Static Analysis | `flutter analyze` | `<PASS / Notes>` |
-| Unit & Widget Tests | `flutter test` | `<PASS / X tests passed>` |
-| Release Build | `flutter build apk --release` | `<PASS / File size>` |
-| Device / Emulator Test | `flutter run` | `<Device model & notes>` |
-
----
-
-## Limitations & Future Scope
-
-- **Current Limitations:** `<e.g., Local demo data only; no live cloud backend or push notifications yet.>`
-- **Future Enhancements:** `<e.g., Cloud sync, authentication, real-time notifications, analytics.>`
 
 ---
 
 ## Changelog
 
-Every milestone is tracked using a two-commit progression workflow.  
-View the full history in [CHANGELOG.md](CHANGELOG.md).
+Every checkpoint follows the repository's two-commit progression workflow (feature commit + `docs(changelog): record progression for <hash>`). See [CHANGELOG.md](CHANGELOG.md) for the complete history.
