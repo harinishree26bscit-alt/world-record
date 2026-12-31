@@ -231,6 +231,15 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
+    // Open Progress Tracker from Learning Records
+    await tester.tap(find.byTooltip('Progress Tracker'));
+    await tester.pumpAndSettle();
+    expect(find.text('Progress Tracker'), findsOneWidget);
+    expect(find.text('OVERALL COMPLETION'), findsOneWidget);
+    expect(find.text('Progress by Section'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     // Navigate to Settings
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();

@@ -9,6 +9,7 @@ import '../widgets/empty_state_view.dart';
 import '../widgets/note_card.dart';
 import 'activity_history_screen.dart';
 import 'note_form_sheet.dart';
+import 'progress_tracker_screen.dart';
 
 /// Learning Records & Journal section to save notes, important info, and completed milestones.
 class JournalScreen extends StatefulWidget {
@@ -54,6 +55,13 @@ class _JournalScreenState extends State<JournalScreen> {
       appBar: AppBar(
         title: const Text('Learning Records'),
         actions: [
+          IconButton(
+            tooltip: 'Progress Tracker',
+            onPressed: () => Navigator.of(context).push(
+              AppRoutes.slide(ProgressTrackerScreen(controller: c)),
+            ),
+            icon: const Icon(Icons.track_changes_rounded),
+          ),
           IconButton(
             tooltip: 'Activity History',
             onPressed: () => Navigator.of(context).push(

@@ -16,6 +16,7 @@ import 'activity_history_screen.dart';
 import 'document_detail_screen.dart';
 import 'guide_detail_screen.dart';
 import 'note_form_sheet.dart';
+import 'progress_tracker_screen.dart';
 import 'service_info_screen.dart';
 
 class _ActivityEntry {
@@ -127,6 +128,14 @@ class DashboardScreen extends StatelessWidget {
                 onPressed: onOpenEligibility,
                 tooltip: 'Eligibility Checker',
                 icon: const Icon(Icons.fact_check_outlined, size: 20),
+              ),
+              const SizedBox(width: 6),
+              IconButton.filledTonal(
+                onPressed: () => Navigator.of(context).push(
+                  AppRoutes.slide(ProgressTrackerScreen(controller: controller)),
+                ),
+                tooltip: 'Progress Tracker',
+                icon: const Icon(Icons.track_changes_rounded, size: 20),
               ),
               const SizedBox(width: 6),
               IconButton.filledTonal(

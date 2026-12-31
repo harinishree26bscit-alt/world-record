@@ -10,6 +10,7 @@ import 'activity_history_screen.dart';
 import 'faq_screen.dart';
 import 'login_screen.dart';
 import 'onboarding_screen.dart';
+import 'progress_tracker_screen.dart';
 import 'register_screen.dart';
 import 'splash_screen.dart';
 
@@ -295,6 +296,16 @@ class SettingsScreen extends StatelessWidget {
                         },
                       ),
                     ),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.track_changes_rounded, color: colors.primary),
+                  title: const Text('Progress Tracker'),
+                  subtitle: const Text('View completed and pending tasks across VAULTA.'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    AppRoutes.slide(ProgressTrackerScreen(controller: controller)),
                   ),
                 ),
                 const Divider(height: 1),
