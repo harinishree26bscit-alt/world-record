@@ -9,6 +9,7 @@ import '../theme/vault_colors.dart';
 import '../widgets/empty_state_view.dart';
 import 'eligibility_screen.dart';
 import 'guide_detail_screen.dart';
+import 'procedure_navigator_screen.dart';
 
 /// Dedicated Service Information page explaining eligibility, required documents, and processes.
 class ServiceInfoScreen extends StatefulWidget {
@@ -458,6 +459,11 @@ class _ServiceInfoScreenState extends State<ServiceInfoScreen> {
                                             const SizedBox(width: 8),
                                             Expanded(
                                               child: FilledButton.tonalIcon(
+                                                icon: const Icon(
+                                                  Icons.play_arrow_rounded,
+                                                  size: 18,
+                                                ),
+                                                label: const Text('Walkthrough'),
                                                 onPressed: () {
                                                   final guide = widget.controller.guides
                                                       .firstWhere(
@@ -467,21 +473,43 @@ class _ServiceInfoScreenState extends State<ServiceInfoScreen> {
                                                   );
                                                   Navigator.of(context).push(
                                                     AppRoutes.slide(
-                                                      GuideDetailScreen(
+                                                      ProcedureNavigatorScreen(
                                                         controller: widget.controller,
                                                         guide: guide,
                                                       ),
                                                     ),
                                                   );
                                                 },
-                                                icon: const Icon(
-                                                  Icons.menu_book_outlined,
-                                                  size: 17,
-                                                ),
-                                                label: const Text('Open Guide'),
                                               ),
                                             ),
                                           ],
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Align(
+                                          alignment: Alignment.centerRight,
+                                          child: TextButton.icon(
+                                            onPressed: () {
+                                              final guide = widget.controller.guides
+                                                  .firstWhere(
+                                                (g) => g.id == service.guideId,
+                                                orElse: () =>
+                                                    widget.controller.guides.first,
+                                              );
+                                              Navigator.of(context).push(
+                                                AppRoutes.slide(
+                                                  GuideDetailScreen(
+                                                    controller: widget.controller,
+                                                    guide: guide,
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                            icon: const Icon(
+                                              Icons.menu_book_outlined,
+                                              size: 16,
+                                            ),
+                                            label: const Text('View Full Guide'),
+                                          ),
                                         ),
                                       ],
                                     ),

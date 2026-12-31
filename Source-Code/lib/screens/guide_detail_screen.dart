@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../models/journal_note.dart';
 import '../models/topic_guide.dart';
 import '../providers/vault_controller.dart';
+import '../routes/app_routes.dart';
 import '../theme/vault_colors.dart';
+import 'procedure_navigator_screen.dart';
 
 /// Detailed topic playbook with eligibility criteria, Vault-linked docs, and interactive steps.
 class GuideDetailScreen extends StatelessWidget {
@@ -104,6 +106,22 @@ class GuideDetailScreen extends StatelessWidget {
                                 ),
                           ),
                         ],
+                      ),
+                      const SizedBox(height: 14),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: () => Navigator.of(context).push(
+                            AppRoutes.slide(
+                              ProcedureNavigatorScreen(
+                                controller: controller,
+                                guide: guide,
+                              ),
+                            ),
+                          ),
+                          icon: const Icon(Icons.play_arrow_rounded),
+                          label: const Text('Start Step-by-Step Walkthrough'),
+                        ),
                       ),
                     ],
                   ),

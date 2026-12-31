@@ -201,6 +201,18 @@ void main() {
     expect(find.text('Passport Issuance & Renewal'), findsOneWidget);
     expect(find.text('Eligibility Criteria'), findsOneWidget);
     expect(find.text('Application Process'), findsOneWidget);
+
+    // Launch step-by-step guided walkthrough
+    await tester.ensureVisible(find.text('Walkthrough'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Walkthrough'));
+    await tester.pumpAndSettle();
+    expect(find.text('Guided Walkthrough'), findsOneWidget);
+    expect(find.text('Mark Done & Next'), findsOneWidget);
+    await tester.tap(find.text('Mark Done & Next'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
 
