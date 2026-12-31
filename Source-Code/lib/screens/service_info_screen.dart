@@ -7,6 +7,7 @@ import '../providers/vault_controller.dart';
 import '../routes/app_routes.dart';
 import '../theme/vault_colors.dart';
 import '../widgets/empty_state_view.dart';
+import 'document_checklist_screen.dart';
 import 'eligibility_screen.dart';
 import 'guide_detail_screen.dart';
 import 'procedure_navigator_screen.dart';
@@ -61,6 +62,15 @@ class _ServiceInfoScreenState extends State<ServiceInfoScreen> {
           appBar: AppBar(
             title: const Text('Service Information'),
             actions: [
+              IconButton(
+                tooltip: 'Document Checklist',
+                onPressed: () => Navigator.of(context).push(
+                  AppRoutes.slide(
+                    DocumentChecklistScreen(controller: widget.controller),
+                  ),
+                ),
+                icon: const Icon(Icons.checklist_rtl_rounded),
+              ),
               IconButton(
                 tooltip: 'Open Eligibility Checker',
                 onPressed: () => Navigator.of(context).push(
@@ -485,31 +495,48 @@ class _ServiceInfoScreenState extends State<ServiceInfoScreen> {
                                           ],
                                         ),
                                         const SizedBox(height: 6),
-                                        Align(
-                                          alignment: Alignment.centerRight,
-                                          child: TextButton.icon(
-                                            onPressed: () {
-                                              final guide = widget.controller.guides
-                                                  .firstWhere(
-                                                (g) => g.id == service.guideId,
-                                                orElse: () =>
-                                                    widget.controller.guides.first,
-                                              );
-                                              Navigator.of(context).push(
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          children: [
+                                            TextButton.icon(
+                                              onPressed: () => Navigator.of(context).push(
                                                 AppRoutes.slide(
-                                                  GuideDetailScreen(
+                                                  DocumentChecklistScreen(
                                                     controller: widget.controller,
-                                                    guide: guide,
+                                                    initialServiceId: service.id,
                                                   ),
                                                 ),
-                                              );
-                                            },
-                                            icon: const Icon(
-                                              Icons.menu_book_outlined,
-                                              size: 16,
+                                              ),
+                                              icon: const Icon(
+                                                Icons.checklist_rtl_rounded,
+                                                size: 16,
+                                              ),
+                                              label: const Text('Checklist'),
                                             ),
-                                            label: const Text('View Full Guide'),
-                                          ),
+                                            TextButton.icon(
+                                              onPressed: () {
+                                                final guide = widget.controller.guides
+                                                    .firstWhere(
+                                                  (g) => g.id == service.guideId,
+                                                  orElse: () =>
+                                                      widget.controller.guides.first,
+                                                );
+                                                Navigator.of(context).push(
+                                                  AppRoutes.slide(
+                                                    GuideDetailScreen(
+                                                      controller: widget.controller,
+                                                      guide: guide,
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                              icon: const Icon(
+                                                Icons.menu_book_outlined,
+                                                size: 16,
+                                              ),
+                                              label: const Text('View Full Guide'),
+                                            ),
+                                          ],
                                         ),
                                       ],
                                     ),

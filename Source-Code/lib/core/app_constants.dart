@@ -9,6 +9,7 @@ abstract final class AppConstants {
   static const String keyDocuments = 'vaulta_documents_v1';
   static const String keyGuideProgress = 'vaulta_guide_progress_v1';
   static const String keyBookmarkedGuides = 'vaulta_bookmarked_guides_v1';
+  static const String keyServiceChecklists = 'vaulta_service_checklists_v1';
   static const String keyJournalNotes = 'vaulta_journal_notes_v1';
   static const String keyThemeMode = 'vaulta_theme_mode_v1';
   static const String keyPrivacyShield = 'vaulta_privacy_shield_v1';

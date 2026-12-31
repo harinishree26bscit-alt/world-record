@@ -75,6 +75,20 @@ class StorageService {
     await _prefs.setStringList(AppConstants.keyBookmarkedGuides, ids.toList());
   }
 
+  Map<String, Set<String>> loadServiceChecklists() {
+    final raw = _prefs.getString(AppConstants.keyServiceChecklists);
+    if (raw == null || raw.isEmpty) return {};
+    final decoded = jsonDecode(raw) as Map<String, dynamic>;
+    return decoded.map(
+      (k, v) => MapEntry(k, (v as List<dynamic>).map((e) => e.toString()).toSet()),
+    );
+  }
+
+  Future<void> saveServiceChecklists(Map<String, Set<String>> checklists) async {
+    final map = checklists.map((k, v) => MapEntry(k, v.toList()..sort()));
+    await _prefs.setString(AppConstants.keyServiceChecklists, jsonEncode(map));
+  }
+
   ThemeMode loadThemeMode() {
     final raw = _prefs.getString(AppConstants.keyThemeMode) ?? 'system';
     return switch (raw) {
@@ -137,6 +151,7 @@ class StorageService {
     await _prefs.remove(AppConstants.keyJournalNotes);
     await _prefs.remove(AppConstants.keyGuideProgress);
     await _prefs.remove(AppConstants.keyBookmarkedGuides);
+    await _prefs.remove(AppConstants.keyServiceChecklists);
     await _prefs.remove(AppConstants.keySeeded);
   }
 }

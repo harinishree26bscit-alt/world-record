@@ -4,6 +4,7 @@ import '../providers/vault_controller.dart';
 import '../routes/app_routes.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/guide_card.dart';
+import 'document_checklist_screen.dart';
 import 'guide_detail_screen.dart';
 import 'service_info_screen.dart';
 
@@ -47,6 +48,13 @@ class _GuidesScreenState extends State<GuidesScreen> {
       appBar: AppBar(
         title: const Text('Topic Guides'),
         actions: [
+          IconButton(
+            tooltip: 'Document Checklist',
+            onPressed: () => Navigator.of(context).push(
+              AppRoutes.slide(DocumentChecklistScreen(controller: c)),
+            ),
+            icon: const Icon(Icons.checklist_rtl_rounded),
+          ),
           IconButton(
             tooltip: c.bookmarkedOnly ? 'Show all guides' : 'Show bookmarked only',
             onPressed: c.toggleBookmarkedOnly,

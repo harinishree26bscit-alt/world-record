@@ -7,6 +7,7 @@ import '../models/document_category.dart';
 import '../models/document_item.dart';
 import '../models/eligibility_profile.dart';
 import '../models/journal_note.dart';
+import '../models/service_info.dart';
 import '../models/topic_guide.dart';
 import '../models/user_profile.dart';
 import '../services/auth_service.dart';
@@ -26,6 +27,7 @@ class VaultController extends ChangeNotifier {
   List<JournalNote> _notes = [];
   Map<String, Set<int>> _guideProgress = {};
   Set<String> _bookmarkedGuides = {};
+  Map<String, Set<String>> _serviceChecklists = {};
   ThemeMode _themeMode = ThemeMode.system;
   bool _privacyShieldEnabled = true;
   bool _hasSeenOnboarding = false;
@@ -112,6 +114,7 @@ class VaultController extends ChangeNotifier {
     _isLoggedIn = _userProfile != null && _storage.loadSessionActive();
     _bookmarkedGuides = _storage.loadBookmarkedGuides();
     _guideProgress = _storage.loadGuideProgress();
+    _serviceChecklists = _storage.loadServiceChecklists();
 
     if (!_storage.isSeeded) {
       _seedInMemory();
@@ -163,6 +166,7 @@ class VaultController extends ChangeNotifier {
     _noteQuery = '';
     _selectedNoteTag = null;
     _eligibilityAnswers.clear();
+    _serviceChecklists.clear();
     notifyListeners();
   }
 
@@ -480,6 +484,44 @@ class VaultController extends ChangeNotifier {
     }
     _eligibilityAnswers[scenarioId] = set;
     notifyListeners();
+  }
+
+  // --- Service document checklist ---
+
+  bool isChecklistDocumentChecked(String serviceId, String docName) =>
+      _serviceChecklists[serviceId]?.contains(docName) ?? false;
+
+  Set<String> checkedDocumentsFor(String serviceId) =>
+      Set.unmodifiable(_serviceChecklists[serviceId] ?? const <String>{});
+
+  Future<void> toggleChecklistDocument(String serviceId, String docName) async {
+    final set = {...?_serviceChecklists[serviceId]};
+    if (!set.add(docName)) {
+      set.remove(docName);
+    }
+    _serviceChecklists[serviceId] = set;
+    notifyListeners();
+    await _storage?.saveServiceChecklists(_serviceChecklists);
+  }
+
+  Future<int> syncChecklistWithVault(ServiceInfo service) async {
+    final set = {...?_serviceChecklists[service.id]};
+    var added = 0;
+    for (final doc in service.requiredDocuments) {
+      if (hasReadyDocumentNamed(doc) && set.add(doc)) {
+        added++;
+      }
+    }
+    _serviceChecklists[service.id] = set;
+    notifyListeners();
+    await _storage?.saveServiceChecklists(_serviceChecklists);
+    return added;
+  }
+
+  Future<void> clearServiceChecklist(String serviceId) async {
+    _serviceChecklists.remove(serviceId);
+    notifyListeners();
+    await _storage?.saveServiceChecklists(_serviceChecklists);
   }
 
   EligibilityResult evaluateScenario(EligibilityScenario scenario) {

@@ -17,12 +17,16 @@ class DocumentFormSheet extends StatefulWidget {
     required this.controller,
     this.existing,
     this.initialFolder,
+    this.initialTitle,
+    this.initialCategory,
     this.autoPickFile = false,
   });
 
   final VaultController controller;
   final DocumentItem? existing;
   final String? initialFolder;
+  final String? initialTitle;
+  final DocumentCategory? initialCategory;
   final bool autoPickFile;
 
   static Future<void> show(
@@ -30,6 +34,8 @@ class DocumentFormSheet extends StatefulWidget {
     required VaultController controller,
     DocumentItem? existing,
     String? initialFolder,
+    String? initialTitle,
+    DocumentCategory? initialCategory,
     bool autoPickFile = false,
   }) {
     return showModalBottomSheet<void>(
@@ -41,6 +47,8 @@ class DocumentFormSheet extends StatefulWidget {
         controller: controller,
         existing: existing,
         initialFolder: initialFolder,
+        initialTitle: initialTitle,
+        initialCategory: initialCategory,
         autoPickFile: autoPickFile,
       ),
     );
@@ -71,7 +79,9 @@ class _DocumentFormSheetState extends State<DocumentFormSheet> {
   void initState() {
     super.initState();
     final e = widget.existing;
-    _titleController = TextEditingController(text: e?.title ?? '');
+    _titleController = TextEditingController(
+      text: e?.title ?? widget.initialTitle ?? '',
+    );
     _issuerController = TextEditingController(text: e?.issuingAuthority ?? '');
     _refController = TextEditingController(text: e?.referenceNumber ?? '');
     _folderController = TextEditingController(
@@ -79,7 +89,7 @@ class _DocumentFormSheetState extends State<DocumentFormSheet> {
     );
     _notesController = TextEditingController(text: e?.notes ?? '');
     _reqsController = TextEditingController(text: e?.requirements.join('\n') ?? '');
-    _category = e?.category ?? DocumentCategory.personal;
+    _category = e?.category ?? widget.initialCategory ?? DocumentCategory.personal;
     _status = e?.status ?? DocumentStatus.ready;
     _location = e?.storageLocation.isNotEmpty == true
         ? e!.storageLocation

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaulta/core/service_catalog.dart';
 import 'package:vaulta/models/attached_file.dart';
 import 'package:vaulta/models/document_category.dart';
 import 'package:vaulta/models/document_item.dart';
@@ -115,6 +116,34 @@ void main() {
 
     await controller.removeFileFromDocument(doc.id, 'att-1');
     expect(controller.findDocumentById(doc.id)!.attachedFiles, isEmpty);
+  });
+
+  test('tracks service document checklist and syncs with Vault', () async {
+    final passportService = ServiceCatalog.services.first;
+    final added = await controller.syncChecklistWithVault(passportService);
+    expect(added, greaterThanOrEqualTo(1));
+    expect(
+      controller.isChecklistDocumentChecked(
+        passportService.id,
+        'National Identity Card',
+      ),
+      isTrue,
+    );
+
+    await controller.toggleChecklistDocument(
+      passportService.id,
+      'National Identity Card',
+    );
+    expect(
+      controller.isChecklistDocumentChecked(
+        passportService.id,
+        'National Identity Card',
+      ),
+      isFalse,
+    );
+
+    await controller.clearServiceChecklist(passportService.id);
+    expect(controller.checkedDocumentsFor(passportService.id), isEmpty);
   });
 
   test('tracks onboarding completion state', () async {
