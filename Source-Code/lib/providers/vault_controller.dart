@@ -13,7 +13,7 @@ enum VaultSortOption { updated, name, expiry, status }
 
 /// Central ChangeNotifier controller managing documents, guides, notes, and settings.
 class VaultController extends ChangeNotifier {
-  VaultController({StorageService? storage}) : _storage = storage;
+  VaultController({this._storage});
 
   final StorageService? _storage;
 
