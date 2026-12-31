@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7d050f6] - 2026-12-31 12:49:24 IST
+
+- **Progression**: `5e48829` --> `7b7bd00` --> `7d050f6`
+- **Old Commit Hash**: `5e48829` (changelog commit: `7b7bd00`)
+- **New Commit Hash**: `7d050f6`
+- **Timestamp (IST)**: `2026-12-31 12:49:24 IST`
+- **Commit Message**: `feat(checklist): add per-service Document Checklist with Vault sync`
+
+### Progression Summary
+Added DocumentChecklistScreen with service selector pills, live completion percentage, Sync Ready Docs from Vault, clipboard export, and reset controls.
+Persisted per-service checklist state in StorageService and VaultController, and added initialTitle/initialCategory support in DocumentFormSheet for one-tap missing-doc uploads.
+Wired checklist shortcuts in ServiceInfoScreen and GuidesScreen, plus unit tests (flutter analyze: 0 issues, 22/22 tests passing).
+
+### Keylogger Report
+Detected session log `2026-12-31__12-00-50.log` in setup/keylogger/Windows/logs/.
+Log contents were intentionally not read for privacy and workflow compliance.
+Commit `7d050f6` reflects the staged VAULTA document checklist changes only.
+
+---
+
 ## [5e48829] - 2026-12-31 12:46:48 IST
 
 - **Progression**: `fc4f319` --> `00432e6` --> `5e48829`
