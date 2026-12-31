@@ -1,3 +1,4 @@
+import '../models/activity_record.dart';
 import '../models/document_category.dart';
 import '../models/document_item.dart';
 import '../models/eligibility_profile.dart';
@@ -508,6 +509,66 @@ abstract final class SampleData {
         tag: NoteTag.insight,
         linkedCategory: DocumentCategory.personal,
         updatedAt: ref.subtract(const Duration(days: 7)),
+      ),
+    ];
+  }
+
+  static List<ActivityRecord> initialActivities({DateTime? now}) {
+    final ref = now ?? DateTime.now();
+    return [
+      ActivityRecord(
+        id: 'act-seed-1',
+        type: ActivityType.documentAccessed,
+        title: 'National Identity Card',
+        subtitle: 'Viewed record details · Home Safe',
+        timestamp: ref.subtract(const Duration(minutes: 45)),
+        targetId: 'doc-national-id',
+        categoryLabel: 'Government',
+      ),
+      ActivityRecord(
+        id: 'act-seed-2',
+        type: ActivityType.guideStepCompleted,
+        title: 'Identity & KYC Starter Pack',
+        subtitle: 'Completed step 3: Store originals & mirror digital copies',
+        timestamp: ref.subtract(const Duration(hours: 3)),
+        targetId: 'guide-identity-kyc',
+        categoryLabel: 'Government',
+      ),
+      ActivityRecord(
+        id: 'act-seed-3',
+        type: ActivityType.documentAccessed,
+        title: 'International Passport',
+        subtitle: 'Checked expiry alert · Travel & Visa',
+        timestamp: ref.subtract(const Duration(hours: 9)),
+        targetId: 'doc-passport',
+        categoryLabel: 'Travel',
+      ),
+      ActivityRecord(
+        id: 'act-seed-4',
+        type: ActivityType.taskCompleted,
+        title: 'Tax ID linked with primary bank',
+        subtitle: 'Marked completed in Learning Journal',
+        timestamp: ref.subtract(const Duration(days: 1, hours: 2)),
+        targetId: 'note-3',
+        categoryLabel: 'Financial',
+      ),
+      ActivityRecord(
+        id: 'act-seed-5',
+        type: ActivityType.documentUpdated,
+        title: '6-Month Bank Statement',
+        subtitle: 'Updated status to Ready · Tax & Finance',
+        timestamp: ref.subtract(const Duration(days: 1, hours: 6)),
+        targetId: 'doc-bank-stmt',
+        categoryLabel: 'Financial',
+      ),
+      ActivityRecord(
+        id: 'act-seed-6',
+        type: ActivityType.checklistUpdated,
+        title: 'Passport Issuance & Renewal',
+        subtitle: 'Checked off National Identity Card in checklist',
+        timestamp: ref.subtract(const Duration(days: 2)),
+        targetId: 'srv-passport',
+        categoryLabel: 'Travel',
       ),
     ];
   }

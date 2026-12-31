@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app_constants.dart';
 import '../core/sample_data.dart';
+import '../models/activity_record.dart';
 import '../models/attached_file.dart';
 import '../models/document_category.dart';
 import '../models/document_item.dart';
@@ -25,6 +26,7 @@ class VaultController extends ChangeNotifier {
 
   List<DocumentItem> _documents = [];
   List<JournalNote> _notes = [];
+  List<ActivityRecord> _activityHistory = [];
   Map<String, Set<int>> _guideProgress = {};
   Set<String> _bookmarkedGuides = {};
   Map<String, Set<String>> _serviceChecklists = {};
@@ -57,6 +59,11 @@ class VaultController extends ChangeNotifier {
   bool get isInitialized => _isInitialized;
   List<DocumentItem> get documents => List.unmodifiable(_documents);
   List<JournalNote> get notes => List.unmodifiable(_notes);
+  List<ActivityRecord> get activityHistory => List.unmodifiable(_activityHistory);
+  int get completedTaskActivitiesCount =>
+      _activityHistory.where((a) => a.type.isCompletedTask).length;
+  int get accessedDocumentActivitiesCount =>
+      _activityHistory.where((a) => a.type == ActivityType.documentAccessed).length;
   List<TopicGuide> get guides => SampleData.guides;
   List<EligibilityScenario> get eligibilityScenarios => SampleData.eligibilityScenarios;
   ThemeMode get themeMode => _themeMode;
@@ -123,6 +130,7 @@ class VaultController extends ChangeNotifier {
     } else {
       _documents = _storage.loadDocuments();
       _notes = _storage.loadNotes();
+      _activityHistory = _storage.loadActivityHistory();
     }
 
     _isInitialized = true;
@@ -132,6 +140,7 @@ class VaultController extends ChangeNotifier {
   void _seedInMemory() {
     _documents = SampleData.initialDocuments();
     _notes = SampleData.initialNotes();
+    _activityHistory = SampleData.initialActivities();
     _bookmarkedGuides = {'guide-identity-kyc', 'guide-passport-travel'};
     _guideProgress = {
       'guide-identity-kyc': {0, 1, 2},
@@ -143,6 +152,7 @@ class VaultController extends ChangeNotifier {
     if (_storage == null) return;
     await _storage.saveDocuments(_documents);
     await _storage.saveNotes(_notes);
+    await _storage.saveActivityHistory(_activityHistory);
     await _storage.saveGuideProgress(_guideProgress);
     await _storage.saveBookmarkedGuides(_bookmarkedGuides);
   }
@@ -316,6 +326,13 @@ class VaultController extends ChangeNotifier {
 
   Future<void> addDocument(DocumentItem item) async {
     _documents = [item, ..._documents];
+    await _recordActivityInternal(
+      type: ActivityType.documentUpdated,
+      title: item.title,
+      subtitle: 'Added to ${item.folder} (${item.status.label})',
+      targetId: item.id,
+      categoryLabel: item.category.label,
+    );
     notifyListeners();
     await _storage?.saveDocuments(_documents);
   }
@@ -324,6 +341,13 @@ class VaultController extends ChangeNotifier {
     _documents = [
       for (final d in _documents) d.id == updated.id ? updated : d,
     ];
+    await _recordActivityInternal(
+      type: ActivityType.documentUpdated,
+      title: updated.title,
+      subtitle: 'Updated record · ${updated.status.label} (${updated.folder})',
+      targetId: updated.id,
+      categoryLabel: updated.category.label,
+    );
     notifyListeners();
     await _storage?.saveDocuments(_documents);
   }
@@ -464,10 +488,21 @@ class VaultController extends ChangeNotifier {
 
   Future<void> toggleGuideStep(String guideId, int stepIndex) async {
     final set = {...?_guideProgress[guideId]};
-    if (!set.add(stepIndex)) {
+    final completedNow = set.add(stepIndex);
+    if (!completedNow) {
       set.remove(stepIndex);
     }
     _guideProgress[guideId] = set;
+    if (completedNow) {
+      final guide = guides.where((g) => g.id == guideId).firstOrNull;
+      await _recordActivityInternal(
+        type: ActivityType.guideStepCompleted,
+        title: guide?.title ?? 'Topic Guide',
+        subtitle: 'Completed step ${stepIndex + 1}',
+        targetId: guideId,
+        categoryLabel: guide?.category.label,
+      );
+    }
     notifyListeners();
     await _storage?.saveGuideProgress(_guideProgress);
   }
@@ -496,10 +531,19 @@ class VaultController extends ChangeNotifier {
 
   Future<void> toggleChecklistDocument(String serviceId, String docName) async {
     final set = {...?_serviceChecklists[serviceId]};
-    if (!set.add(docName)) {
+    final checkedNow = set.add(docName);
+    if (!checkedNow) {
       set.remove(docName);
     }
     _serviceChecklists[serviceId] = set;
+    if (checkedNow) {
+      await _recordActivityInternal(
+        type: ActivityType.checklistUpdated,
+        title: docName,
+        subtitle: 'Checked off in service document checklist',
+        targetId: serviceId,
+      );
+    }
     notifyListeners();
     await _storage?.saveServiceChecklists(_serviceChecklists);
   }
@@ -576,9 +620,84 @@ class VaultController extends ChangeNotifier {
 
   Future<void> toggleNoteCompleted(String id) async {
     final note = _notes.firstWhere((n) => n.id == id);
+    final nextDone = !note.isCompleted;
     await updateNote(
-      note.copyWith(isCompleted: !note.isCompleted, updatedAt: DateTime.now()),
+      note.copyWith(isCompleted: nextDone, updatedAt: DateTime.now()),
     );
+    if (nextDone) {
+      await recordActivity(
+        type: ActivityType.taskCompleted,
+        title: note.title,
+        subtitle: 'Completed in Learning Journal',
+        targetId: note.id,
+        categoryLabel: note.linkedCategory?.label,
+      );
+    }
+  }
+
+  // --- Personal activity history ---
+
+  Future<void> _recordActivityInternal({
+    required ActivityType type,
+    required String title,
+    required String subtitle,
+    String? targetId,
+    String? categoryLabel,
+  }) async {
+    final now = DateTime.now();
+    // Deduplicate rapid consecutive views of the same document.
+    if (type == ActivityType.documentAccessed &&
+        _activityHistory.isNotEmpty &&
+        _activityHistory.first.type == ActivityType.documentAccessed &&
+        _activityHistory.first.targetId == targetId &&
+        now.difference(_activityHistory.first.timestamp).inSeconds < 10) {
+      return;
+    }
+
+    final record = ActivityRecord(
+      id: 'act-${now.microsecondsSinceEpoch}',
+      type: type,
+      title: title,
+      subtitle: subtitle,
+      timestamp: now,
+      targetId: targetId,
+      categoryLabel: categoryLabel,
+    );
+    _activityHistory = [record, ..._activityHistory].take(120).toList();
+    await _storage?.saveActivityHistory(_activityHistory);
+  }
+
+  Future<void> recordActivity({
+    required ActivityType type,
+    required String title,
+    required String subtitle,
+    String? targetId,
+    String? categoryLabel,
+  }) async {
+    await _recordActivityInternal(
+      type: type,
+      title: title,
+      subtitle: subtitle,
+      targetId: targetId,
+      categoryLabel: categoryLabel,
+    );
+    notifyListeners();
+  }
+
+  Future<void> recordDocumentAccess(DocumentItem doc, {String? action}) async {
+    await recordActivity(
+      type: ActivityType.documentAccessed,
+      title: doc.title,
+      subtitle: action ?? 'Opened document details · ${doc.folder}',
+      targetId: doc.id,
+      categoryLabel: doc.category.label,
+    );
+  }
+
+  Future<void> clearActivityHistory() async {
+    _activityHistory = [];
+    notifyListeners();
+    await _storage?.saveActivityHistory(_activityHistory);
   }
 
   Future<void> toggleNotePinned(String id) async {

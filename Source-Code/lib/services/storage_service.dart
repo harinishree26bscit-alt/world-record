@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_constants.dart';
+import '../models/activity_record.dart';
 import '../models/document_item.dart';
 import '../models/journal_note.dart';
 import '../models/user_profile.dart';
@@ -51,6 +52,20 @@ class StorageService {
   Future<void> saveNotes(List<JournalNote> notes) async {
     final encoded = jsonEncode(notes.map((e) => e.toJson()).toList());
     await _prefs.setString(AppConstants.keyJournalNotes, encoded);
+  }
+
+  List<ActivityRecord> loadActivityHistory() {
+    final raw = _prefs.getString(AppConstants.keyActivityHistory);
+    if (raw == null || raw.isEmpty) return [];
+    final decoded = jsonDecode(raw) as List<dynamic>;
+    return decoded
+        .map((e) => ActivityRecord.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> saveActivityHistory(List<ActivityRecord> records) async {
+    final encoded = jsonEncode(records.map((e) => e.toJson()).toList());
+    await _prefs.setString(AppConstants.keyActivityHistory, encoded);
   }
 
   Map<String, Set<int>> loadGuideProgress() {
@@ -149,6 +164,7 @@ class StorageService {
   Future<void> clearAll() async {
     await _prefs.remove(AppConstants.keyDocuments);
     await _prefs.remove(AppConstants.keyJournalNotes);
+    await _prefs.remove(AppConstants.keyActivityHistory);
     await _prefs.remove(AppConstants.keyGuideProgress);
     await _prefs.remove(AppConstants.keyBookmarkedGuides);
     await _prefs.remove(AppConstants.keyServiceChecklists);

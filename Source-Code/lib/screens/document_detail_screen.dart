@@ -30,6 +30,17 @@ class DocumentDetailScreen extends StatefulWidget {
 class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
   bool _uploading = false;
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final doc = widget.controller.findDocumentById(widget.documentId);
+      if (doc != null) {
+        widget.controller.recordDocumentAccess(doc);
+      }
+    });
+  }
+
   Future<void> _uploadAttachment() async {
     setState(() => _uploading = true);
     try {

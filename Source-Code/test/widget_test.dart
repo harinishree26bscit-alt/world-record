@@ -216,10 +216,18 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    // Navigate to Journal
+    // Navigate to Journal and open Activity History
     await tester.tap(find.text('Journal'));
     await tester.pumpAndSettle();
     expect(find.text('Learning Journal'), findsOneWidget);
+    await tester.tap(find.byTooltip('Activity History'));
+    await tester.pumpAndSettle();
+    expect(find.text('Activity History'), findsOneWidget);
+    expect(find.text('TASKS DONE'), findsOneWidget);
+    expect(find.text('DOCS VIEWED'), findsOneWidget);
+    expect(find.text('Completed Tasks'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     // Navigate to Settings
     await tester.tap(find.text('Settings'));

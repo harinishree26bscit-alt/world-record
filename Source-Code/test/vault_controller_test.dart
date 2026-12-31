@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaulta/core/service_catalog.dart';
+import 'package:vaulta/models/activity_record.dart';
 import 'package:vaulta/models/attached_file.dart';
 import 'package:vaulta/models/document_category.dart';
 import 'package:vaulta/models/document_item.dart';
@@ -144,6 +145,28 @@ void main() {
 
     await controller.clearServiceChecklist(passportService.id);
     expect(controller.checkedDocumentsFor(passportService.id), isEmpty);
+  });
+
+  test('records accessed documents and completed tasks in activity history', () async {
+    final before = controller.activityHistory.length;
+    final doc = controller.documents.first;
+    await controller.recordDocumentAccess(doc);
+    expect(controller.activityHistory.length, before + 1);
+    expect(controller.activityHistory.first.type, ActivityType.documentAccessed);
+    expect(controller.activityHistory.first.targetId, doc.id);
+
+    // Rapid duplicate view is deduplicated
+    await controller.recordDocumentAccess(doc);
+    expect(controller.activityHistory.length, before + 1);
+
+    final pendingNote = controller.notes.firstWhere((n) => !n.isCompleted);
+    final tasksBefore = controller.completedTaskActivitiesCount;
+    await controller.toggleNoteCompleted(pendingNote.id);
+    expect(controller.completedTaskActivitiesCount, tasksBefore + 1);
+    expect(controller.activityHistory.first.type, ActivityType.taskCompleted);
+
+    await controller.clearActivityHistory();
+    expect(controller.activityHistory, isEmpty);
   });
 
   test('tracks onboarding completion state', () async {

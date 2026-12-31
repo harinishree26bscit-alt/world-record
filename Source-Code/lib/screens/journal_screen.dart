@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 
 import '../models/journal_note.dart';
 import '../providers/vault_controller.dart';
+import '../routes/app_routes.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/note_card.dart';
+import 'activity_history_screen.dart';
 import 'note_form_sheet.dart';
 
 /// Learning & completion journal to record insights, action items, and milestones.
@@ -50,6 +52,13 @@ class _JournalScreenState extends State<JournalScreen> {
       appBar: AppBar(
         title: const Text('Learning Journal'),
         actions: [
+          IconButton(
+            tooltip: 'Activity History',
+            onPressed: () => Navigator.of(context).push(
+              AppRoutes.slide(ActivityHistoryScreen(controller: c)),
+            ),
+            icon: const Icon(Icons.history_rounded),
+          ),
           IconButton(
             tooltip: 'Copy summary report',
             onPressed: _copySummary,

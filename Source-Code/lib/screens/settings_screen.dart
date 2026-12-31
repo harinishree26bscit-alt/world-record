@@ -6,6 +6,7 @@ import '../providers/vault_controller.dart';
 import '../routes/app_routes.dart';
 import '../theme/vault_colors.dart';
 import '../widgets/vaulta_logo.dart';
+import 'activity_history_screen.dart';
 import 'faq_screen.dart';
 import 'login_screen.dart';
 import 'onboarding_screen.dart';
@@ -298,6 +299,16 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 const Divider(height: 1),
                 ListTile(
+                  leading: Icon(Icons.history_rounded, color: colors.primary),
+                  title: const Text('Activity History'),
+                  subtitle: const Text('Completed tasks & previously accessed documents.'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    AppRoutes.slide(ActivityHistoryScreen(controller: controller)),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
                   leading: Icon(Icons.help_outline_rounded, color: colors.primary),
                   title: const Text('Help & Frequently Asked Questions'),
                   subtitle: const Text('Simple answers with links to guides and checklists.'),
@@ -351,6 +362,10 @@ class SettingsScreen extends StatelessWidget {
                   _InfoRow(
                     label: 'Journal Entries',
                     value: '${controller.notes.length}',
+                  ),
+                  _InfoRow(
+                    label: 'Activity Records',
+                    value: '${controller.activityHistory.length}',
                   ),
                   const _InfoRow(
                     label: 'Data Storage',

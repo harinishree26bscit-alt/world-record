@@ -12,6 +12,7 @@ import '../widgets/guide_card.dart';
 import '../widgets/progress_ring_card.dart';
 import '../widgets/stat_tile.dart';
 import '../widgets/vaulta_logo.dart';
+import 'activity_history_screen.dart';
 import 'document_detail_screen.dart';
 import 'guide_detail_screen.dart';
 import 'note_form_sheet.dart';
@@ -507,9 +508,11 @@ class DashboardScreen extends StatelessWidget {
           // 4. RECENT ACTIVITIES SECTION
           _SectionHeader(
             title: 'Recent Activities',
-            subtitle: 'Latest document updates & journal milestones',
-            actionLabel: 'Journal',
-            onAction: () => onOpenTab(3),
+            subtitle: 'Completed tasks & previously accessed documents',
+            actionLabel: 'History',
+            onAction: () => Navigator.of(context).push(
+              AppRoutes.slide(ActivityHistoryScreen(controller: controller)),
+            ),
           ),
           const SizedBox(height: 10),
           if (activities.isEmpty)
