@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5741824] - 2026-12-31 12:03:22 IST
+
+- **Progression**: `080b459` --> `1608167` --> `5741824`
+- **Old Commit Hash**: `080b459` (changelog commit: `1608167`)
+- **New Commit Hash**: `5741824`
+- **Timestamp (IST)**: `2026-12-31 12:03:22 IST`
+- **Commit Message**: `docs(readme): document VAULTA features, logo, architecture, and verification`
+
+### Progression Summary
+Rewrote README.md to present VAULTA's purpose, offline-first architecture, features, and icon preview.
+Documented project structure, run/build commands, and two-commit changelog workflow.
+
+### Keylogger Report
+Detected session log `2026-12-31__12-00-50.log` in setup/keylogger/Windows/logs/.
+Log contents were intentionally not read for privacy and workflow compliance.
+Commit `5741824` reflects the staged VAULTA development changes only.
+
+---
+
 ## [080b459] - 2026-12-31 12:03:19 IST
 
 - **Progression**: `e0dc8f9` --> `5d66cc4` --> `080b459`
