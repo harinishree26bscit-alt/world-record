@@ -48,7 +48,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           'Store details for identity, travel, education, financial, and health documents locally with status badges, storage locations, and expiry alerts.',
       accent: const Color(0xFF0D9488),
       highlights: const [
-        (Icons.category_outlined, '8 structured categories with live readiness tracking'),
+        (Icons.category_outlined, '10 structured categories including Personal, Educational & Government'),
         (Icons.schedule_rounded, '90-day renewal and expiry alerts before deadlines'),
         (Icons.lock_outline_rounded, 'Offline-first on-device storage with zero sign-up'),
       ],

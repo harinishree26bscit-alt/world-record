@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/app_constants.dart';
 import '../core/sample_data.dart';
+import '../models/attached_file.dart';
 import '../models/document_category.dart';
 import '../models/document_item.dart';
 import '../models/eligibility_profile.dart';
@@ -8,6 +10,7 @@ import '../models/journal_note.dart';
 import '../models/topic_guide.dart';
 import '../models/user_profile.dart';
 import '../services/auth_service.dart';
+import '../services/file_vault_service.dart';
 import '../services/storage_service.dart';
 import '../services/vault_export_service.dart';
 
@@ -34,11 +37,13 @@ class VaultController extends ChangeNotifier {
   String _vaultQuery = '';
   DocumentCategory? _selectedCategory;
   DocumentStatus? _selectedStatus;
+  String? _selectedFolder;
   VaultSortOption _sortOption = VaultSortOption.updated;
 
   // Guides filter state
   String _guideQuery = '';
   bool _bookmarkedOnly = false;
+  DocumentCategory? _selectedGuideCategory;
 
   // Journal filter state
   String _noteQuery = '';
@@ -62,10 +67,32 @@ class VaultController extends ChangeNotifier {
   String get vaultQuery => _vaultQuery;
   DocumentCategory? get selectedCategory => _selectedCategory;
   DocumentStatus? get selectedStatus => _selectedStatus;
+  String? get selectedFolder => _selectedFolder;
   VaultSortOption get sortOption => _sortOption;
+
+  List<String> get availableFolders {
+    final set = <String>{
+      ...AppConstants.defaultFolders,
+      for (final d in _documents)
+        if (d.folder.trim().isNotEmpty) d.folder.trim(),
+    };
+    return set.toList();
+  }
+
+  int get totalAttachedFilesCount =>
+      _documents.fold<int>(0, (sum, d) => sum + d.attachedFiles.length);
 
   String get guideQuery => _guideQuery;
   bool get bookmarkedOnly => _bookmarkedOnly;
+  DocumentCategory? get selectedGuideCategory => _selectedGuideCategory;
+
+  List<DocumentCategory> get availableGuideCategories {
+    final seen = <DocumentCategory>{};
+    return [
+      for (final g in guides)
+        if (seen.add(g.category)) g.category,
+    ];
+  }
 
   String get noteQuery => _noteQuery;
   NoteTag? get selectedNoteTag => _selectedNoteTag;
@@ -129,8 +156,10 @@ class VaultController extends ChangeNotifier {
     _vaultQuery = '';
     _selectedCategory = null;
     _selectedStatus = null;
+    _selectedFolder = null;
     _guideQuery = '';
     _bookmarkedOnly = false;
+    _selectedGuideCategory = null;
     _noteQuery = '';
     _selectedNoteTag = null;
     _eligibilityAnswers.clear();
@@ -177,6 +206,7 @@ class VaultController extends ChangeNotifier {
     final list = _documents.where((doc) {
       if (_selectedCategory != null && doc.category != _selectedCategory) return false;
       if (_selectedStatus != null && doc.status != _selectedStatus) return false;
+      if (_selectedFolder != null && doc.folder != _selectedFolder) return false;
       return doc.matchesQuery(_vaultQuery);
     }).toList();
 
@@ -201,6 +231,9 @@ class VaultController extends ChangeNotifier {
   List<TopicGuide> get filteredGuides {
     return guides.where((g) {
       if (_bookmarkedOnly && !_bookmarkedGuides.contains(g.id)) return false;
+      if (_selectedGuideCategory != null && g.category != _selectedGuideCategory) {
+        return false;
+      }
       return g.matchesQuery(_guideQuery);
     }).toList();
   }
@@ -243,6 +276,11 @@ class VaultController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setSelectedFolder(String? folder) {
+    _selectedFolder = _selectedFolder == folder ? null : folder;
+    notifyListeners();
+  }
+
   void setSortOption(VaultSortOption option) {
     _sortOption = option;
     notifyListeners();
@@ -252,6 +290,7 @@ class VaultController extends ChangeNotifier {
     _vaultQuery = '';
     _selectedCategory = null;
     _selectedStatus = null;
+    _selectedFolder = null;
     notifyListeners();
   }
 
@@ -300,9 +339,85 @@ class VaultController extends ChangeNotifier {
   }
 
   Future<void> deleteDocument(String id) async {
+    final doc = findDocumentById(id);
+    if (doc != null) {
+      for (final file in doc.attachedFiles) {
+        await FileVaultService.deleteStoredFile(file);
+      }
+    }
     _documents = _documents.where((d) => d.id != id).toList();
     notifyListeners();
     await _storage?.saveDocuments(_documents);
+  }
+
+  Future<void> attachFileToDocument(String documentId, AttachedFile file) async {
+    final doc = findDocumentById(documentId);
+    if (doc == null) return;
+    await updateDocument(
+      doc.copyWith(
+        attachedFiles: [file, ...doc.attachedFiles],
+        status: doc.status == DocumentStatus.missing
+            ? DocumentStatus.ready
+            : doc.status,
+        updatedAt: DateTime.now(),
+      ),
+    );
+  }
+
+  Future<void> removeFileFromDocument(String documentId, String fileId) async {
+    final doc = findDocumentById(documentId);
+    if (doc == null) return;
+    final removed = doc.attachedFiles.where((f) => f.id == fileId).toList();
+    for (final file in removed) {
+      await FileVaultService.deleteStoredFile(file);
+    }
+    await updateDocument(
+      doc.copyWith(
+        attachedFiles: doc.attachedFiles.where((f) => f.id != fileId).toList(),
+        updatedAt: DateTime.now(),
+      ),
+    );
+  }
+
+  Future<void> moveDocumentToFolder(String documentId, String folder) async {
+    final doc = findDocumentById(documentId);
+    if (doc == null) return;
+    final trimmed = folder.trim().isEmpty ? 'General' : folder.trim();
+    await updateDocument(doc.copyWith(folder: trimmed, updatedAt: DateTime.now()));
+  }
+
+  Future<void> renameDocument(String documentId, String newTitle) async {
+    final doc = findDocumentById(documentId);
+    final trimmed = newTitle.trim();
+    if (doc == null || trimmed.isEmpty) return;
+    await updateDocument(doc.copyWith(title: trimmed, updatedAt: DateTime.now()));
+  }
+
+  Future<void> renameAttachedFile(
+    String documentId,
+    String fileId,
+    String newFileName,
+  ) async {
+    final doc = findDocumentById(documentId);
+    final trimmed = newFileName.trim();
+    if (doc == null || trimmed.isEmpty) return;
+    final updatedFiles = [
+      for (final f in doc.attachedFiles)
+        if (f.id == fileId)
+          f.copyWith(fileName: _preserveExtension(trimmed, f.extension))
+        else
+          f,
+    ];
+    await updateDocument(
+      doc.copyWith(attachedFiles: updatedFiles, updatedAt: DateTime.now()),
+    );
+  }
+
+  String _preserveExtension(String name, String originalExt) {
+    if (originalExt.isEmpty || originalExt == 'file') return name;
+    final lower = name.toLowerCase();
+    final suffix = '.${originalExt.toLowerCase()}';
+    return lower.endsWith(suffix) ? name : '$name$suffix';
   }
 
   // --- Guide actions ---
@@ -314,6 +429,11 @@ class VaultController extends ChangeNotifier {
 
   void toggleBookmarkedOnly() {
     _bookmarkedOnly = !_bookmarkedOnly;
+    notifyListeners();
+  }
+
+  void setSelectedGuideCategory(DocumentCategory? category) {
+    _selectedGuideCategory = _selectedGuideCategory == category ? null : category;
     notifyListeners();
   }
 

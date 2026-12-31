@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaulta/models/attached_file.dart';
 import 'package:vaulta/models/document_category.dart';
 import 'package:vaulta/models/document_item.dart';
 import 'package:vaulta/models/journal_note.dart';
@@ -80,6 +81,40 @@ void main() {
       controller.notes.firstWhere((n) => n.id == 'note-test').isCompleted,
       isTrue,
     );
+  });
+
+  test('supports folder organization and file attachments', () async {
+    final doc = controller.documents.first;
+    await controller.moveDocumentToFolder(doc.id, 'Visa 2027');
+    expect(controller.availableFolders, contains('Visa 2027'));
+
+    controller.setSelectedFolder('Visa 2027');
+    expect(controller.filteredDocuments.map((d) => d.id), contains(doc.id));
+    controller.clearVaultFilters();
+
+    final attachment = AttachedFile(
+      id: 'att-1',
+      fileName: 'receipt.pdf',
+      localPath: '',
+      extension: 'pdf',
+      sizeBytes: 4096,
+      uploadedAt: DateTime.now(),
+    );
+    await controller.attachFileToDocument(doc.id, attachment);
+    expect(controller.totalAttachedFilesCount, greaterThanOrEqualTo(1));
+    expect(controller.findDocumentById(doc.id)!.attachedFiles.first.fileName, 'receipt.pdf');
+
+    await controller.renameAttachedFile(doc.id, 'att-1', 'passport_receipt');
+    expect(
+      controller.findDocumentById(doc.id)!.attachedFiles.first.fileName,
+      'passport_receipt.pdf',
+    );
+
+    await controller.renameDocument(doc.id, 'Updated Vault Record');
+    expect(controller.findDocumentById(doc.id)!.title, 'Updated Vault Record');
+
+    await controller.removeFileFromDocument(doc.id, 'att-1');
+    expect(controller.findDocumentById(doc.id)!.attachedFiles, isEmpty);
   });
 
   test('tracks onboarding completion state', () async {

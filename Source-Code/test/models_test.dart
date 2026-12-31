@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaulta/models/attached_file.dart';
 import 'package:vaulta/models/document_category.dart';
 import 'package:vaulta/models/document_item.dart';
 import 'package:vaulta/models/journal_note.dart';
@@ -45,6 +46,42 @@ void main() {
       expect(DocumentStatus.ready.next, DocumentStatus.verified);
       expect(DocumentStatus.verified.next, DocumentStatus.missing);
     });
+
+    test('DocumentCategory exposes core categories and legacy mapping', () {
+      final labels = DocumentCategory.values.map((c) => c.label).toList();
+      expect(labels, containsAll(['Personal', 'Educational', 'Government', 'Financial', 'Other']));
+      expect(DocumentCategory.fromId('identity'), DocumentCategory.government);
+      expect(DocumentCategory.fromId('educational'), DocumentCategory.education);
+      expect(DocumentCategory.fromId('unknown_cat'), DocumentCategory.other);
+    });
+
+    test('AttachedFile formats sizes and detects file types', () {
+      final pdf = AttachedFile(
+        id: 'f1',
+        fileName: 'passport_scan.pdf',
+        localPath: '/vault/passport_scan.pdf',
+        extension: 'pdf',
+        sizeBytes: 2048,
+        uploadedAt: DateTime(2026, 12, 31),
+      );
+      expect(pdf.isPdf, isTrue);
+      expect(pdf.isImage, isFalse);
+      expect(pdf.formattedSize, '2.0 KB');
+      final restored = AttachedFile.fromJson(pdf.toJson());
+      expect(restored.fileName, 'passport_scan.pdf');
+      expect(restored.sizeBytes, 2048);
+
+      final img = AttachedFile(
+        id: 'f2',
+        fileName: 'id_front.png',
+        localPath: '/vault/id_front.png',
+        extension: 'png',
+        sizeBytes: 1572864,
+        uploadedAt: DateTime(2026, 12, 31),
+      );
+      expect(img.isImage, isTrue);
+      expect(img.formattedSize, '1.50 MB');
+    });
   });
 
   group('JournalNote serialization', () {
@@ -54,7 +91,7 @@ void main() {
         title: 'KYC takeaway',
         body: 'Watermark copies before sharing.',
         tag: NoteTag.insight,
-        linkedCategory: DocumentCategory.identity,
+        linkedCategory: DocumentCategory.personal,
         isPinned: true,
         isCompleted: false,
         updatedAt: DateTime(2026, 12, 31),
@@ -62,7 +99,7 @@ void main() {
       final restored = JournalNote.fromJson(note.toJson());
       expect(restored.title, 'KYC takeaway');
       expect(restored.tag, NoteTag.insight);
-      expect(restored.linkedCategory, DocumentCategory.identity);
+      expect(restored.linkedCategory, DocumentCategory.personal);
       expect(restored.isPinned, isTrue);
     });
   });

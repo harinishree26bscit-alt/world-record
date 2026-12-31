@@ -28,5 +28,14 @@ abstract final class AppConstants {
     'Bank Safe Deposit',
   ];
 
+  static const List<String> defaultFolders = [
+    'General',
+    'KYC Pack',
+    'Travel & Visa',
+    'Education',
+    'Tax & Finance',
+    'Medical & Safety',
+  ];
+
   static const int expiryWarningDays = 90;
 }

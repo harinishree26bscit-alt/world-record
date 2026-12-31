@@ -12,11 +12,13 @@ class DocumentCard extends StatelessWidget {
     required this.document,
     required this.onTap,
     this.onCycleStatus,
+    this.trailing,
   });
 
   final DocumentItem document;
   final VoidCallback onTap;
   final VoidCallback? onCycleStatus;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +72,7 @@ class DocumentCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${document.category.label} · ${document.storageLocation}',
+                      '${document.folder} · ${document.storageLocation}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -87,6 +89,29 @@ class DocumentCard extends StatelessWidget {
                           onTap: onCycleStatus,
                           child: StatusBadge(status: document.status, compact: true),
                         ),
+                        if (document.attachedFiles.isNotEmpty)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: colors.primary.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.attach_file_rounded, size: 12, color: colors.primary),
+                                const SizedBox(width: 2),
+                                Text(
+                                  '${document.attachedFiles.length}',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    color: colors.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         if (document.expiryDate != null)
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -121,7 +146,8 @@ class DocumentCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              Icon(Icons.chevron_right_rounded, color: colors.onSurfaceVariant),
+              trailing ??
+                  Icon(Icons.chevron_right_rounded, color: colors.onSurfaceVariant),
             ],
           ),
         ),
