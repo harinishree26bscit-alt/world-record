@@ -6,6 +6,7 @@ import '../providers/vault_controller.dart';
 import '../routes/app_routes.dart';
 import '../theme/vault_colors.dart';
 import '../widgets/vaulta_logo.dart';
+import 'onboarding_screen.dart';
 import 'splash_screen.dart';
 
 /// App preferences, theme switcher, privacy reminder, report export, and VAULTA branding.
@@ -178,6 +179,25 @@ class SettingsScreen extends StatelessWidget {
                       SplashScreen(
                         isPreview: true,
                         onFinished: () {
+                          if (Navigator.of(context).canPop()) {
+                            Navigator.of(context).pop();
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.auto_stories_outlined, color: colors.primary),
+                  title: const Text('Replay Onboarding Tour'),
+                  subtitle: const Text('Walk through storage, guidance, and activity logs.'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    AppRoutes.slide(
+                      OnboardingScreen(
+                        isPreview: true,
+                        onComplete: () {
                           if (Navigator.of(context).canPop()) {
                             Navigator.of(context).pop();
                           }

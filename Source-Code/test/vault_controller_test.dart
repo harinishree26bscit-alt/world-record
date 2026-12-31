@@ -81,4 +81,12 @@ void main() {
       isTrue,
     );
   });
+
+  test('tracks onboarding completion state', () async {
+    expect(controller.hasSeenOnboarding, isFalse);
+    await controller.completeOnboarding();
+    expect(controller.hasSeenOnboarding, isTrue);
+    await controller.resetOnboarding();
+    expect(controller.hasSeenOnboarding, isFalse);
+  });
 }

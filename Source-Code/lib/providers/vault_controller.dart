@@ -23,6 +23,7 @@ class VaultController extends ChangeNotifier {
   Set<String> _bookmarkedGuides = {};
   ThemeMode _themeMode = ThemeMode.system;
   bool _privacyShieldEnabled = true;
+  bool _hasSeenOnboarding = false;
   bool _isInitialized = false;
 
   // Vault filter state
@@ -49,6 +50,7 @@ class VaultController extends ChangeNotifier {
   List<EligibilityScenario> get eligibilityScenarios => SampleData.eligibilityScenarios;
   ThemeMode get themeMode => _themeMode;
   bool get privacyShieldEnabled => _privacyShieldEnabled;
+  bool get hasSeenOnboarding => _hasSeenOnboarding;
 
   String get vaultQuery => _vaultQuery;
   DocumentCategory? get selectedCategory => _selectedCategory;
@@ -71,6 +73,7 @@ class VaultController extends ChangeNotifier {
 
     _themeMode = _storage.loadThemeMode();
     _privacyShieldEnabled = _storage.loadPrivacyShield();
+    _hasSeenOnboarding = _storage.loadOnboardingSeen();
     _bookmarkedGuides = _storage.loadBookmarkedGuides();
     _guideProgress = _storage.loadGuideProgress();
 
@@ -432,6 +435,18 @@ class VaultController extends ChangeNotifier {
     _privacyShieldEnabled = enabled;
     notifyListeners();
     await _storage?.savePrivacyShield(enabled);
+  }
+
+  Future<void> completeOnboarding() async {
+    _hasSeenOnboarding = true;
+    notifyListeners();
+    await _storage?.saveOnboardingSeen(true);
+  }
+
+  Future<void> resetOnboarding() async {
+    _hasSeenOnboarding = false;
+    notifyListeners();
+    await _storage?.saveOnboardingSeen(false);
   }
 
   String generateExportReport() {

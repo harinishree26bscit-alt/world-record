@@ -7,6 +7,7 @@ import 'screens/document_form_sheet.dart';
 import 'screens/eligibility_screen.dart';
 import 'screens/guides_screen.dart';
 import 'screens/journal_screen.dart';
+import 'screens/onboarding_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/vault_screen.dart';
@@ -19,10 +20,12 @@ class VaultaApp extends StatefulWidget {
     super.key,
     this.controller,
     this.showSplash = true,
+    this.showOnboarding,
   });
 
   final VaultController? controller;
   final bool showSplash;
+  final bool? showOnboarding;
 
   @override
   State<VaultaApp> createState() => _VaultaAppState();
@@ -32,6 +35,7 @@ class _VaultaAppState extends State<VaultaApp> {
   late final VaultController _controller;
   late final bool _ownsController;
   late bool _showingSplash;
+  late bool _showingOnboarding;
   int _selectedIndex = 0;
 
   @override
@@ -43,6 +47,7 @@ class _VaultaAppState extends State<VaultaApp> {
     if (!_controller.isInitialized) {
       _controller.initialize();
     }
+    _showingOnboarding = widget.showOnboarding ?? !_controller.hasSeenOnboarding;
   }
 
   @override
@@ -105,7 +110,17 @@ class _VaultaAppState extends State<VaultaApp> {
                           }
                         },
                       )
-                    : Scaffold(
+                    : _showingOnboarding
+                        ? OnboardingScreen(
+                            key: const ValueKey('vaulta_onboarding'),
+                            onComplete: () async {
+                              await _controller.completeOnboarding();
+                              if (mounted) {
+                                setState(() => _showingOnboarding = false);
+                              }
+                            },
+                          )
+                        : Scaffold(
                         key: const ValueKey('vaulta_shell'),
                         body: IndexedStack(index: _selectedIndex, children: screens),
                         bottomNavigationBar: Container(

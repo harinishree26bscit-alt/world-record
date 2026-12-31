@@ -98,6 +98,12 @@ class StorageService {
     await _prefs.setBool(AppConstants.keyPrivacyShield, enabled);
   }
 
+  bool loadOnboardingSeen() => _prefs.getBool(AppConstants.keyOnboardingSeen) ?? false;
+
+  Future<void> saveOnboardingSeen(bool seen) async {
+    await _prefs.setBool(AppConstants.keyOnboardingSeen, seen);
+  }
+
   Future<void> clearAll() async {
     await _prefs.remove(AppConstants.keyDocuments);
     await _prefs.remove(AppConstants.keyJournalNotes);

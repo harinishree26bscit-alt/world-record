@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vaulta/app.dart';
 
 void main() {
-  testWidgets('VAULTA splash screen animates and transitions into home shell', (tester) async {
+  testWidgets('VAULTA splash screen animates and transitions into onboarding', (tester) async {
     await tester.pumpWidget(const VaultaApp());
     await tester.pump(const Duration(milliseconds: 500));
 
@@ -11,14 +11,36 @@ void main() {
     expect(find.text('MODERN DOCUMENT VAULT'), findsOneWidget);
     expect(find.text('Preparing your offline vault'), findsOneWidget);
 
-    // Wait for splash animation and cross-fade transition to finish
+    // Wait for splash animation and cross-fade into onboarding
     await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(find.text('DOCUMENT STORAGE'), findsOneWidget);
+    expect(find.text('Skip'), findsOneWidget);
+  });
+
+  testWidgets('Onboarding explains all three pillars and enters home shell', (tester) async {
+    await tester.pumpWidget(const VaultaApp(showSplash: false, showOnboarding: true));
+    await tester.pumpAndSettle();
+
+    // Slide 1: Document Storage
+    expect(find.text('DOCUMENT STORAGE'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    // Slide 2: Topic-Specific Guidance
+    expect(find.text('TOPIC-SPECIFIC GUIDANCE'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    // Slide 3: Activity Records
+    expect(find.text('ACTIVITY RECORDS'), findsOneWidget);
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+
     expect(find.text('VAULT READINESS'), findsOneWidget);
-    expect(find.text('Home'), findsOneWidget);
   });
 
   testWidgets('VAULTA app renders 5-tab navigation and core flows', (tester) async {
-    await tester.pumpWidget(const VaultaApp(showSplash: false));
+    await tester.pumpWidget(const VaultaApp(showSplash: false, showOnboarding: false));
     await tester.pumpAndSettle();
 
     // Home dashboard branding
@@ -54,6 +76,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Appearance'), findsOneWidget);
     expect(find.text('Preview Opening Animation'), findsOneWidget);
+    expect(find.text('Replay Onboarding Tour'), findsOneWidget);
     expect(find.text('Offline Privacy Shield'), findsOneWidget);
   });
 }
