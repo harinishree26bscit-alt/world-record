@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [031e7e3] - 2026-12-31 12:55:06 IST
+
+- **Progression**: `7d050f6` --> `d257b4c` --> `031e7e3`
+- **Old Commit Hash**: `7d050f6` (changelog commit: `d257b4c`)
+- **New Commit Hash**: `031e7e3`
+- **Timestamp (IST)**: `2026-12-31 12:55:06 IST`
+- **Commit Message**: `feat(faq): add searchable Help & FAQ section with in-app references`
+
+### Progression Summary
+Added FaqItem model, FaqCatalog (10 practical Q&As across Privacy, Storage, Eligibility, Documents, and Process), and searchable FaqScreen.
+Each FAQ expands to show a plain-English answer plus a clickable reference card linking directly to the relevant Guide, Checklist, Service Info, Eligibility Checker, Vault, or Settings screen.
+Wired FAQ entry points into GuidesScreen and SettingsScreen, plus widget test coverage (flutter analyze: 0 issues, 5/5 widget tests passing).
+
+### Keylogger Report
+Detected session log `2026-12-31__12-00-50.log` in setup/keylogger/Windows/logs/.
+Log contents were intentionally not read for privacy and workflow compliance.
+Commit `031e7e3` reflects the staged VAULTA FAQ changes only.
+
+---
+
 ## [7d050f6] - 2026-12-31 12:49:24 IST
 
 - **Progression**: `5e48829` --> `7b7bd00` --> `7d050f6`
