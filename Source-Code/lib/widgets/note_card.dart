@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/journal_note.dart';
@@ -77,19 +78,69 @@ class NoteCard extends StatelessWidget {
                                 height: 1.38,
                               ),
                         ),
+                        if (note.sourceReference.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.bookmark_outline_rounded,
+                                size: 13.5,
+                                color: colors.primary,
+                              ),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  note.sourceReference,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                        color: colors.primary,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
                   ),
-                  IconButton(
-                    onPressed: onTogglePin,
-                    visualDensity: VisualDensity.compact,
-                    icon: Icon(
-                      note.isPinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
-                      size: 19,
-                      color: note.isPinned
-                          ? context.vaultColors.goldAccent
-                          : colors.onSurfaceVariant,
-                    ),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: note.isPinned ? 'Unpin important note' : 'Pin as important',
+                        onPressed: onTogglePin,
+                        visualDensity: VisualDensity.compact,
+                        icon: Icon(
+                          note.isPinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
+                          size: 19,
+                          color: note.isPinned
+                              ? context.vaultColors.goldAccent
+                              : colors.onSurfaceVariant,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Copy note',
+                        onPressed: () {
+                          final refLine = note.sourceReference.isNotEmpty
+                              ? '\nRef: ${note.sourceReference}'
+                              : '';
+                          Clipboard.setData(
+                            ClipboardData(text: '${note.title}\n${note.body}$refLine'),
+                          );
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Note copied to clipboard.')),
+                          );
+                        },
+                        visualDensity: VisualDensity.compact,
+                        icon: Icon(
+                          Icons.copy_rounded,
+                          size: 16,
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

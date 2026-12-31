@@ -32,6 +32,7 @@ class JournalNote {
     required this.tag,
     required this.updatedAt,
     this.linkedCategory,
+    this.sourceReference = '',
     this.isPinned = false,
     this.isCompleted = false,
   });
@@ -42,6 +43,7 @@ class JournalNote {
   final NoteTag tag;
   final DateTime updatedAt;
   final DocumentCategory? linkedCategory;
+  final String sourceReference;
   final bool isPinned;
   final bool isCompleted;
 
@@ -50,6 +52,7 @@ class JournalNote {
     if (q.isEmpty) return true;
     return title.toLowerCase().contains(q) ||
         body.toLowerCase().contains(q) ||
+        sourceReference.toLowerCase().contains(q) ||
         tag.label.toLowerCase().contains(q) ||
         (linkedCategory?.label.toLowerCase().contains(q) ?? false);
   }
@@ -62,6 +65,7 @@ class JournalNote {
     DateTime? updatedAt,
     DocumentCategory? linkedCategory,
     bool clearCategory = false,
+    String? sourceReference,
     bool? isPinned,
     bool? isCompleted,
   }) {
@@ -72,6 +76,7 @@ class JournalNote {
       tag: tag ?? this.tag,
       updatedAt: updatedAt ?? this.updatedAt,
       linkedCategory: clearCategory ? null : (linkedCategory ?? this.linkedCategory),
+      sourceReference: sourceReference ?? this.sourceReference,
       isPinned: isPinned ?? this.isPinned,
       isCompleted: isCompleted ?? this.isCompleted,
     );
@@ -84,6 +89,7 @@ class JournalNote {
         'tag': tag.id,
         'updatedAt': updatedAt.toIso8601String(),
         'linkedCategory': linkedCategory?.id,
+        'sourceReference': sourceReference,
         'isPinned': isPinned,
         'isCompleted': isCompleted,
       };
@@ -97,6 +103,7 @@ class JournalNote {
       tag: NoteTag.fromId(json['tag'] as String? ?? 'insight'),
       updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? '') ?? DateTime.now(),
       linkedCategory: catId != null && catId.isNotEmpty ? DocumentCategory.fromId(catId) : null,
+      sourceReference: json['sourceReference'] as String? ?? '',
       isPinned: json['isPinned'] as bool? ?? false,
       isCompleted: json['isCompleted'] as bool? ?? false,
     );

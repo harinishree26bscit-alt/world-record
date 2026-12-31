@@ -92,6 +92,7 @@ void main() {
         body: 'Watermark copies before sharing.',
         tag: NoteTag.insight,
         linkedCategory: DocumentCategory.personal,
+        sourceReference: 'Official KYC Checklist',
         isPinned: true,
         isCompleted: false,
         updatedAt: DateTime(2026, 12, 31),
@@ -100,6 +101,7 @@ void main() {
       expect(restored.title, 'KYC takeaway');
       expect(restored.tag, NoteTag.insight);
       expect(restored.linkedCategory, DocumentCategory.personal);
+      expect(restored.sourceReference, 'Official KYC Checklist');
       expect(restored.isPinned, isTrue);
     });
   });

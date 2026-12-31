@@ -216,10 +216,12 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    // Navigate to Journal and open Activity History
+    // Navigate to Journal (Learning Records) and open Activity History
     await tester.tap(find.text('Journal'));
     await tester.pumpAndSettle();
-    expect(find.text('Learning Journal'), findsOneWidget);
+    expect(find.text('Learning Records'), findsOneWidget);
+    expect(find.text('IMPORTANT'), findsOneWidget);
+    expect(find.text('Save Note'), findsOneWidget);
     await tester.tap(find.byTooltip('Activity History'));
     await tester.pumpAndSettle();
     expect(find.text('Activity History'), findsOneWidget);

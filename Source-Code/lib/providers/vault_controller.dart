@@ -52,6 +52,7 @@ class VaultController extends ChangeNotifier {
   // Journal filter state
   String _noteQuery = '';
   NoteTag? _selectedNoteTag;
+  bool _pinnedNotesOnly = false;
 
   // Eligibility answers (scenarioId -> set of confirmed question indexes)
   final Map<String, Set<int>> _eligibilityAnswers = {};
@@ -105,6 +106,8 @@ class VaultController extends ChangeNotifier {
 
   String get noteQuery => _noteQuery;
   NoteTag? get selectedNoteTag => _selectedNoteTag;
+  bool get pinnedNotesOnly => _pinnedNotesOnly;
+  int get pinnedNotesCount => _notes.where((n) => n.isPinned).length;
 
   Future<void> initialize() async {
     if (_storage == null) {
@@ -175,6 +178,7 @@ class VaultController extends ChangeNotifier {
     _selectedGuideCategory = null;
     _noteQuery = '';
     _selectedNoteTag = null;
+    _pinnedNotesOnly = false;
     _eligibilityAnswers.clear();
     _serviceChecklists.clear();
     notifyListeners();
@@ -254,6 +258,7 @@ class VaultController extends ChangeNotifier {
 
   List<JournalNote> get filteredNotes {
     final list = _notes.where((n) {
+      if (_pinnedNotesOnly && !n.isPinned) return false;
       if (_selectedNoteTag != null && n.tag != _selectedNoteTag) return false;
       return n.matchesQuery(_noteQuery);
     }).toList();
@@ -601,6 +606,11 @@ class VaultController extends ChangeNotifier {
 
   void setSelectedNoteTag(NoteTag? tag) {
     _selectedNoteTag = _selectedNoteTag == tag ? null : tag;
+    notifyListeners();
+  }
+
+  void togglePinnedNotesOnly() {
+    _pinnedNotesOnly = !_pinnedNotesOnly;
     notifyListeners();
   }
 

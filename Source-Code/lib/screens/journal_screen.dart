@@ -4,12 +4,13 @@ import 'package:flutter/services.dart';
 import '../models/journal_note.dart';
 import '../providers/vault_controller.dart';
 import '../routes/app_routes.dart';
+import '../theme/vault_colors.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/note_card.dart';
 import 'activity_history_screen.dart';
 import 'note_form_sheet.dart';
 
-/// Learning & completion journal to record insights, action items, and milestones.
+/// Learning Records & Journal section to save notes, important info, and completed milestones.
 class JournalScreen extends StatefulWidget {
   const JournalScreen({super.key, required this.controller});
 
@@ -39,7 +40,7 @@ class _JournalScreenState extends State<JournalScreen> {
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Vault & journal summary copied to clipboard.')),
+      const SnackBar(content: Text('Vault & learning records copied to clipboard.')),
     );
   }
 
@@ -47,10 +48,11 @@ class _JournalScreenState extends State<JournalScreen> {
   Widget build(BuildContext context) {
     final c = widget.controller;
     final notes = c.filteredNotes;
+    final vc = context.vaultColors;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Learning Journal'),
+        title: const Text('Learning Records'),
         actions: [
           IconButton(
             tooltip: 'Activity History',
@@ -69,13 +71,52 @@ class _JournalScreenState extends State<JournalScreen> {
       ),
       body: Column(
         children: [
+          // Learning records overview banner
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF0E1B33), Color(0xFF15294A), Color(0xFF0F2F42)],
+                ),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: const Color(0xFF2DD4BF).withValues(alpha: 0.25),
+                ),
+              ),
+              child: Row(
+                children: [
+                  _RecordMetric(
+                    label: 'SAVED',
+                    value: '${c.notes.length}',
+                    color: const Color(0xFF2DD4BF),
+                  ),
+                  const SizedBox(width: 10),
+                  _RecordMetric(
+                    label: 'IMPORTANT',
+                    value: '${c.pinnedNotesCount}',
+                    color: const Color(0xFFF5C46B),
+                  ),
+                  const SizedBox(width: 10),
+                  _RecordMetric(
+                    label: 'COMPLETED',
+                    value: '${c.completedNotesCount}',
+                    color: const Color(0xFF34D399),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
             child: TextField(
               controller: _searchController,
               onChanged: c.setNoteQuery,
               decoration: InputDecoration(
-                hintText: 'Search notes, reminders, completed steps...',
+                hintText: 'Search notes, references, or important info...',
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: c.noteQuery.isNotEmpty
                     ? IconButton(
@@ -99,8 +140,20 @@ class _JournalScreenState extends State<JournalScreen> {
                   padding: const EdgeInsets.only(right: 8),
                   child: FilterChip(
                     label: const Text('All'),
-                    selected: c.selectedNoteTag == null,
-                    onSelected: (_) => c.setSelectedNoteTag(null),
+                    selected: c.selectedNoteTag == null && !c.pinnedNotesOnly,
+                    onSelected: (_) {
+                      if (c.pinnedNotesOnly) c.togglePinnedNotesOnly();
+                      c.setSelectedNoteTag(null);
+                    },
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: FilterChip(
+                    avatar: Icon(Icons.push_pin_rounded, size: 15, color: vc.goldAccent),
+                    label: const Text('Important'),
+                    selected: c.pinnedNotesOnly,
+                    onSelected: (_) => c.togglePinnedNotesOnly(),
                   ),
                 ),
                 for (final tag in NoteTag.values)
@@ -121,10 +174,10 @@ class _JournalScreenState extends State<JournalScreen> {
             child: notes.isEmpty
                 ? EmptyStateView(
                     icon: Icons.edit_note_rounded,
-                    title: 'No journal entries yet',
+                    title: 'No learning records match',
                     subtitle:
-                        'Capture what you learned about eligibility, portal steps, or renewals.',
-                    actionLabel: 'Write Note',
+                        'Save key notes, portal references, reminders, or completed milestones here.',
+                    actionLabel: 'Save Note',
                     onAction: () => NoteFormSheet.show(context, controller: c),
                   )
                 : ListView.separated(
@@ -152,7 +205,56 @@ class _JournalScreenState extends State<JournalScreen> {
         heroTag: 'journal_fab',
         onPressed: () => NoteFormSheet.show(context, controller: c),
         icon: const Icon(Icons.note_add_outlined),
-        label: const Text('New Entry'),
+        label: const Text('Save Note'),
+      ),
+    );
+  }
+}
+
+class _RecordMetric extends StatelessWidget {
+  const _RecordMetric({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: TextStyle(
+                color: color,
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.8,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -39,6 +39,7 @@ class _NoteFormSheetState extends State<NoteFormSheet> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _titleController;
   late final TextEditingController _bodyController;
+  late final TextEditingController _refController;
   late NoteTag _tag;
   DocumentCategory? _linkedCategory;
   late bool _isPinned;
@@ -50,6 +51,7 @@ class _NoteFormSheetState extends State<NoteFormSheet> {
     final e = widget.existing;
     _titleController = TextEditingController(text: e?.title ?? '');
     _bodyController = TextEditingController(text: e?.body ?? '');
+    _refController = TextEditingController(text: e?.sourceReference ?? '');
     _tag = e?.tag ?? NoteTag.insight;
     _linkedCategory = e?.linkedCategory;
     _isPinned = e?.isPinned ?? false;
@@ -60,6 +62,7 @@ class _NoteFormSheetState extends State<NoteFormSheet> {
   void dispose() {
     _titleController.dispose();
     _bodyController.dispose();
+    _refController.dispose();
     super.dispose();
   }
 
@@ -71,6 +74,7 @@ class _NoteFormSheetState extends State<NoteFormSheet> {
       body: _bodyController.text.trim(),
       tag: _tag,
       linkedCategory: _linkedCategory,
+      sourceReference: _refController.text.trim(),
       isPinned: _isPinned,
       isCompleted: _isCompleted,
       updatedAt: DateTime.now(),
@@ -140,6 +144,15 @@ class _NoteFormSheetState extends State<NoteFormSheet> {
                 alignLabelWithHint: true,
               ),
               validator: Validators.noteBody,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _refController,
+              decoration: const InputDecoration(
+                labelText: 'Key Reference / Helpline / Portal (optional)',
+                hintText: 'e.g., Official portal note, office hours, or fee rule',
+                prefixIcon: Icon(Icons.bookmark_outline_rounded),
+              ),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<NoteTag>(
