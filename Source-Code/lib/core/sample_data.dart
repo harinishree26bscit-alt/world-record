@@ -3,6 +3,7 @@ import '../models/document_category.dart';
 import '../models/document_item.dart';
 import '../models/eligibility_profile.dart';
 import '../models/journal_note.dart';
+import '../models/reminder_item.dart';
 import '../models/topic_guide.dart';
 
 /// Curated, realistic seed content so VAULTA is immediately useful offline.
@@ -571,6 +572,33 @@ abstract final class SampleData {
         timestamp: ref.subtract(const Duration(days: 2)),
         targetId: 'srv-passport',
         categoryLabel: 'Travel',
+      ),
+    ];
+  }
+
+  static List<ReminderItem> initialReminders({DateTime? now}) {
+    final ref = now ?? DateTime.now();
+    return [
+      ReminderItem(
+        id: 'rem-seed-1',
+        title: 'Book passport renewal morning slot',
+        note: 'Verify updated utility bill address proof before scheduling.',
+        dueDate: ref.add(const Duration(days: 5)),
+        priority: ReminderPriority.high,
+      ),
+      ReminderItem(
+        id: 'rem-seed-2',
+        title: 'Pick up sealed university transcript',
+        note: 'Carry original National ID card to the examinations cell.',
+        dueDate: ref.add(const Duration(days: 2)),
+        priority: ReminderPriority.normal,
+      ),
+      ReminderItem(
+        id: 'rem-seed-3',
+        title: 'Create encrypted backup snapshot',
+        note: 'Save a fresh .vaulta backup inside your encrypted drive.',
+        dueDate: ref.add(const Duration(days: 14)),
+        priority: ReminderPriority.low,
       ),
     ];
   }

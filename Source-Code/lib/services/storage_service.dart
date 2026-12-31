@@ -8,6 +8,7 @@ import '../models/activity_record.dart';
 import '../models/document_category.dart';
 import '../models/document_item.dart';
 import '../models/journal_note.dart';
+import '../models/reminder_item.dart';
 import '../models/sync_snapshot.dart';
 import '../models/user_profile.dart';
 
@@ -68,6 +69,28 @@ class StorageService {
   Future<void> saveActivityHistory(List<ActivityRecord> records) async {
     final encoded = jsonEncode(records.map((e) => e.toJson()).toList());
     await _prefs.setString(AppConstants.keyActivityHistory, encoded);
+  }
+
+  List<ReminderItem> loadReminders() {
+    final raw = _prefs.getString(AppConstants.keyReminders);
+    if (raw == null || raw.isEmpty) return [];
+    final decoded = jsonDecode(raw) as List<dynamic>;
+    return decoded
+        .map((e) => ReminderItem.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> saveReminders(List<ReminderItem> items) async {
+    final encoded = jsonEncode(items.map((e) => e.toJson()).toList());
+    await _prefs.setString(AppConstants.keyReminders, encoded);
+  }
+
+  Set<String> loadReadAlertIds() {
+    return (_prefs.getStringList(AppConstants.keyReadAlertIds) ?? const []).toSet();
+  }
+
+  Future<void> saveReadAlertIds(Set<String> ids) async {
+    await _prefs.setStringList(AppConstants.keyReadAlertIds, ids.toList());
   }
 
   Map<String, Set<int>> loadGuideProgress() {
@@ -244,6 +267,8 @@ class StorageService {
     await _prefs.remove(AppConstants.keyDocuments);
     await _prefs.remove(AppConstants.keyJournalNotes);
     await _prefs.remove(AppConstants.keyActivityHistory);
+    await _prefs.remove(AppConstants.keyReminders);
+    await _prefs.remove(AppConstants.keyReadAlertIds);
     await _prefs.remove(AppConstants.keyGuideProgress);
     await _prefs.remove(AppConstants.keyBookmarkedGuides);
     await _prefs.remove(AppConstants.keyServiceChecklists);

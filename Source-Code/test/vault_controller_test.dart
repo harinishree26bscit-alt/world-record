@@ -5,6 +5,7 @@ import 'package:vaulta/models/attached_file.dart';
 import 'package:vaulta/models/document_category.dart';
 import 'package:vaulta/models/document_item.dart';
 import 'package:vaulta/models/journal_note.dart';
+import 'package:vaulta/models/reminder_item.dart';
 import 'package:vaulta/providers/vault_controller.dart';
 import 'package:vaulta/services/vault_export_service.dart';
 
@@ -176,6 +177,33 @@ void main() {
 
     await controller.clearActivityHistory();
     expect(controller.activityHistory, isEmpty);
+  });
+
+  test('manages reminders and smart notification read states', () async {
+    expect(controller.smartAlerts, isNotEmpty);
+    final initialUnread = controller.unreadNotificationsCount;
+    expect(initialUnread, greaterThan(0));
+
+    final added = ReminderItem(
+      id: 'rem-test-1',
+      title: 'Renew health policy',
+      dueDate: DateTime.now().add(const Duration(days: 7)),
+      priority: ReminderPriority.high,
+    );
+    await controller.addReminder(added);
+    expect(controller.reminders.any((r) => r.id == 'rem-test-1'), isTrue);
+
+    await controller.toggleReminderCompleted('rem-test-1');
+    expect(
+      controller.reminders.firstWhere((r) => r.id == 'rem-test-1').isCompleted,
+      isTrue,
+    );
+
+    await controller.markAllAlertsRead();
+    expect(controller.smartAlerts.where((a) => !a.isRead), isEmpty);
+
+    await controller.deleteReminder('rem-test-1');
+    expect(controller.reminders.any((r) => r.id == 'rem-test-1'), isFalse);
   });
 
   test('generates printable text and HTML summaries', () {

@@ -57,12 +57,12 @@ class DocumentItem {
     return expiryDate!.isBefore(today);
   }
 
-  bool isExpiringSoon([DateTime? now]) {
+  bool isExpiringSoon([DateTime? now, int warningDays = AppConstants.expiryWarningDays]) {
     if (expiryDate == null) return false;
     final ref = now ?? DateTime.now();
     final today = DateTime(ref.year, ref.month, ref.day);
     final diff = expiryDate!.difference(today).inDays;
-    return diff >= 0 && diff <= AppConstants.expiryWarningDays;
+    return diff >= 0 && diff <= warningDays;
   }
 
   bool matchesQuery(String rawQuery) {

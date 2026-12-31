@@ -12,6 +12,8 @@ abstract final class AppConstants {
   static const String keyServiceChecklists = 'vaulta_service_checklists_v1';
   static const String keyJournalNotes = 'vaulta_journal_notes_v1';
   static const String keyActivityHistory = 'vaulta_activity_history_v1';
+  static const String keyReminders = 'vaulta_reminders_v1';
+  static const String keyReadAlertIds = 'vaulta_read_alerts_v1';
   static const String keyThemeMode = 'vaulta_theme_mode_v1';
   static const String keyPrivacyShield = 'vaulta_privacy_shield_v1';
   static const String keyOnboardingSeen = 'vaulta_onboarding_seen_v1';

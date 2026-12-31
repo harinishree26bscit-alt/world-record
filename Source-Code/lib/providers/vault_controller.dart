@@ -8,6 +8,7 @@ import '../models/document_category.dart';
 import '../models/document_item.dart';
 import '../models/eligibility_profile.dart';
 import '../models/journal_note.dart';
+import '../models/reminder_item.dart';
 import '../models/service_info.dart';
 import '../models/sync_snapshot.dart';
 import '../models/topic_guide.dart';
@@ -17,6 +18,7 @@ import '../services/cloud_sync_service.dart';
 import '../services/file_vault_service.dart';
 import '../services/storage_service.dart';
 import '../services/vault_export_service.dart';
+import '../utils/date_formatters.dart';
 
 enum VaultSortOption { updated, name, expiry, status }
 
@@ -29,6 +31,8 @@ class VaultController extends ChangeNotifier {
   List<DocumentItem> _documents = [];
   List<JournalNote> _notes = [];
   List<ActivityRecord> _activityHistory = [];
+  List<ReminderItem> _reminders = [];
+  Set<String> _readAlertIds = {};
   Map<String, Set<int>> _guideProgress = {};
   Set<String> _bookmarkedGuides = {};
   Map<String, Set<String>> _serviceChecklists = {};
@@ -72,6 +76,92 @@ class VaultController extends ChangeNotifier {
   List<DocumentItem> get documents => List.unmodifiable(_documents);
   List<JournalNote> get notes => List.unmodifiable(_notes);
   List<ActivityRecord> get activityHistory => List.unmodifiable(_activityHistory);
+  List<ReminderItem> get reminders {
+    final sorted = [..._reminders];
+    sorted.sort((a, b) {
+      if (a.isCompleted != b.isCompleted) return a.isCompleted ? 1 : -1;
+      return a.dueDate.compareTo(b.dueDate);
+    });
+    return List.unmodifiable(sorted);
+  }
+
+  List<SmartAlert> get smartAlerts {
+    final alerts = <SmartAlert>[];
+    for (final doc in expiringSoonDocuments) {
+      final expired = doc.isExpired();
+      final id = 'alert-exp-${doc.id}';
+      alerts.add(
+        SmartAlert(
+          id: id,
+          title: expired ? 'Document expired: ${doc.title}' : 'Renewal due: ${doc.title}',
+          message:
+              '${DateFormatters.expiryLabel(doc.expiryDate!)} · Stored in ${doc.storageLocation}',
+          badge: expired ? 'Expired' : 'Expiring',
+          icon: Icons.schedule_rounded,
+          color: expired ? const Color(0xFFDC2626) : const Color(0xFFD97706),
+          isRead: _readAlertIds.contains(id),
+          targetType: 'document',
+          targetId: doc.id,
+        ),
+      );
+    }
+    for (final doc in _documents.where((d) => d.status == DocumentStatus.missing)) {
+      final id = 'alert-miss-${doc.id}';
+      alerts.add(
+        SmartAlert(
+          id: id,
+          title: 'Missing document: ${doc.title}',
+          message: '${doc.category.label} · Upload or update status in your Vault.',
+          badge: 'Missing',
+          icon: Icons.error_outline_rounded,
+          color: const Color(0xFFDC2626),
+          isRead: _readAlertIds.contains(id),
+          targetType: 'document',
+          targetId: doc.id,
+        ),
+      );
+    }
+    for (final note in _notes.where(
+      (n) => !n.isCompleted && (n.tag == NoteTag.reminder || n.tag == NoteTag.todo),
+    )) {
+      final id = 'alert-note-${note.id}';
+      alerts.add(
+        SmartAlert(
+          id: id,
+          title: note.title,
+          message: note.body,
+          badge: note.tag.label,
+          icon: note.tag.icon,
+          color: note.tag.color,
+          isRead: _readAlertIds.contains(id),
+          targetType: 'note',
+          targetId: note.id,
+        ),
+      );
+    }
+    if (_autoSyncEnabled && _lastSyncEnvelope == null) {
+      const id = 'alert-sync-needed';
+      alerts.add(
+        SmartAlert(
+          id: id,
+          title: 'Create your first encrypted backup',
+          message: 'Auto-Sync reminder is enabled. Save an HMAC-verified snapshot.',
+          badge: 'Security',
+          icon: Icons.cloud_upload_outlined,
+          color: const Color(0xFF0D9488),
+          isRead: _readAlertIds.contains(id),
+          targetType: 'sync',
+        ),
+      );
+    }
+    return alerts;
+  }
+
+  int get unreadNotificationsCount =>
+      smartAlerts.where((a) => !a.isRead).length +
+      _reminders.where((r) => !r.isCompleted && r.isOverdue).length;
+
+  int get pendingRemindersCount => _reminders.where((r) => !r.isCompleted).length;
   int get completedTaskActivitiesCount =>
       _activityHistory.where((a) => a.type.isCompletedTask).length;
   int get accessedDocumentActivitiesCount =>
@@ -172,6 +262,8 @@ class VaultController extends ChangeNotifier {
       _documents = _storage.loadDocuments();
       _notes = _storage.loadNotes();
       _activityHistory = _storage.loadActivityHistory();
+      _reminders = _storage.loadReminders();
+      _readAlertIds = _storage.loadReadAlertIds();
     }
 
     _isInitialized = true;
@@ -182,6 +274,8 @@ class VaultController extends ChangeNotifier {
     _documents = SampleData.initialDocuments();
     _notes = SampleData.initialNotes();
     _activityHistory = SampleData.initialActivities();
+    _reminders = SampleData.initialReminders();
+    _readAlertIds = {};
     _bookmarkedGuides = {'guide-identity-kyc', 'guide-passport-travel'};
     _guideProgress = {
       'guide-identity-kyc': {0, 1, 2},
@@ -194,6 +288,8 @@ class VaultController extends ChangeNotifier {
     await _storage.saveDocuments(_documents);
     await _storage.saveNotes(_notes);
     await _storage.saveActivityHistory(_activityHistory);
+    await _storage.saveReminders(_reminders);
+    await _storage.saveReadAlertIds(_readAlertIds);
     await _storage.saveGuideProgress(_guideProgress);
     await _storage.saveBookmarkedGuides(_bookmarkedGuides);
   }
@@ -245,7 +341,7 @@ class VaultController extends ChangeNotifier {
 
   List<DocumentItem> get expiringSoonDocuments {
     final list = _documents
-        .where((d) => d.isExpired() || d.isExpiringSoon())
+        .where((d) => d.isExpired() || d.isExpiringSoon(null, _expiryWarningDays))
         .toList();
     list.sort((a, b) => a.expiryDate!.compareTo(b.expiryDate!));
     return list;
@@ -757,6 +853,55 @@ class VaultController extends ChangeNotifier {
     _activityHistory = [];
     notifyListeners();
     await _storage?.saveActivityHistory(_activityHistory);
+  }
+
+  // --- Notifications & Reminders ---
+
+  Future<void> addReminder(ReminderItem item) async {
+    _reminders = [item, ..._reminders];
+    notifyListeners();
+    await _storage?.saveReminders(_reminders);
+  }
+
+  Future<void> toggleReminderCompleted(String id) async {
+    final existing = _reminders.where((r) => r.id == id).firstOrNull;
+    if (existing == null) return;
+    final nextDone = !existing.isCompleted;
+    _reminders = [
+      for (final r in _reminders)
+        if (r.id == id) r.copyWith(isCompleted: nextDone) else r,
+    ];
+    if (nextDone) {
+      await _recordActivityInternal(
+        type: ActivityType.taskCompleted,
+        title: existing.title,
+        subtitle: 'Completed reminder',
+        categoryLabel: 'Reminder',
+      );
+    }
+    notifyListeners();
+    await _storage?.saveReminders(_reminders);
+  }
+
+  Future<void> deleteReminder(String id) async {
+    _reminders = _reminders.where((r) => r.id != id).toList();
+    notifyListeners();
+    await _storage?.saveReminders(_reminders);
+  }
+
+  Future<void> markAlertRead(String alertId) async {
+    if (_readAlertIds.add(alertId)) {
+      notifyListeners();
+      await _storage?.saveReadAlertIds(_readAlertIds);
+    }
+  }
+
+  Future<void> markAllAlertsRead() async {
+    for (final a in smartAlerts) {
+      _readAlertIds.add(a.id);
+    }
+    notifyListeners();
+    await _storage?.saveReadAlertIds(_readAlertIds);
   }
 
   Future<void> toggleNotePinned(String id) async {

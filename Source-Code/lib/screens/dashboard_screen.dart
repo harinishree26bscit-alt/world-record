@@ -16,6 +16,7 @@ import 'activity_history_screen.dart';
 import 'document_detail_screen.dart';
 import 'guide_detail_screen.dart';
 import 'note_form_sheet.dart';
+import 'notifications_screen.dart';
 import 'profile_screen.dart';
 import 'progress_tracker_screen.dart';
 import 'service_info_screen.dart';
@@ -139,6 +140,18 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 tooltip: 'Progress Tracker',
                 icon: const Icon(Icons.track_changes_rounded, size: 20),
+              ),
+              const SizedBox(width: 6),
+              IconButton.filledTonal(
+                onPressed: () => Navigator.of(context).push(
+                  AppRoutes.slide(NotificationsScreen(controller: controller)),
+                ),
+                tooltip: 'Notifications & Reminders',
+                icon: Badge(
+                  isLabelVisible: controller.unreadNotificationsCount > 0,
+                  label: Text('${controller.unreadNotificationsCount}'),
+                  child: const Icon(Icons.notifications_outlined, size: 20),
+                ),
               ),
               const SizedBox(width: 6),
               IconButton.filledTonal(

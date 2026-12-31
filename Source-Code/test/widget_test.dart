@@ -162,6 +162,21 @@ void main() {
     expect(find.text('Document Storage'), findsOneWidget);
     expect(find.text('VAULT READINESS'), findsOneWidget);
 
+    // Open Notifications & Reminders from Home top bar
+    await tester.tap(find.byTooltip('Notifications & Reminders'));
+    await tester.pumpAndSettle();
+    expect(find.text('Notifications & Reminders'), findsOneWidget);
+    expect(find.text('IMPORTANT UPDATES & ALERTS'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('CUSTOM REMINDERS'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('CUSTOM REMINDERS'), findsOneWidget);
+    expect(find.text('Add Reminder'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     // Open Profile & Preferences from Dashboard profile card
     await tester.tap(find.text('Guest Workspace'));
     await tester.pumpAndSettle();

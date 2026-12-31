@@ -11,6 +11,7 @@ import 'bookmarked_guides_screen.dart';
 import 'cloud_sync_screen.dart';
 import 'faq_screen.dart';
 import 'login_screen.dart';
+import 'notifications_screen.dart';
 import 'onboarding_screen.dart';
 import 'printable_summary_screen.dart';
 import 'profile_screen.dart';
@@ -240,6 +241,18 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   value: controller.privacyShieldEnabled,
                   onChanged: controller.setPrivacyShield,
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.notifications_active_outlined, color: colors.primary),
+                  title: const Text('Notifications & Reminders'),
+                  subtitle: Text(
+                    '${controller.unreadNotificationsCount} unread · ${controller.pendingRemindersCount} pending reminder${controller.pendingRemindersCount == 1 ? '' : 's'}',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    AppRoutes.slide(NotificationsScreen(controller: controller)),
+                  ),
                 ),
                 const Divider(height: 1),
                 ListTile(
