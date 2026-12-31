@@ -17,6 +17,11 @@ void main() {
       expect(profile.passwordHash, isNot('Vaulta@2026'));
       expect(AuthService.verifyPassword(profile, 'Vaulta@2026'), isTrue);
       expect(AuthService.verifyPassword(profile, 'WrongPass1'), isFalse);
+
+      final updated = AuthService.resetPassword(profile, 'NewVault#99');
+      expect(updated.passwordSalt, isNot(profile.passwordSalt));
+      expect(AuthService.verifyPassword(updated, 'Vaulta@2026'), isFalse);
+      expect(AuthService.verifyPassword(updated, 'NewVault#99'), isTrue);
     });
 
     test('scores password strength accurately', () {

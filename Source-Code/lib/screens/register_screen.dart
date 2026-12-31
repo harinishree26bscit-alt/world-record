@@ -13,12 +13,14 @@ class RegisterScreen extends StatefulWidget {
     required this.controller,
     required this.onRegistered,
     this.onContinueAsGuest,
+    this.onSwitchToLogin,
     this.isModal = false,
   });
 
   final VaultController controller;
   final VoidCallback onRegistered;
   final VoidCallback? onContinueAsGuest;
+  final VoidCallback? onSwitchToLogin;
   final bool isModal;
 
   @override
@@ -393,7 +395,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
+                if (widget.onSwitchToLogin != null) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Already have an account?',
+                        style: TextStyle(color: colors.onSurfaceVariant),
+                      ),
+                      TextButton(
+                        onPressed: widget.onSwitchToLogin,
+                        child: const Text('Sign In'),
+                      ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

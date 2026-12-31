@@ -27,6 +27,7 @@ class VaultController extends ChangeNotifier {
   bool _privacyShieldEnabled = true;
   bool _hasSeenOnboarding = false;
   UserProfile? _userProfile;
+  bool _isLoggedIn = false;
   bool _isInitialized = false;
 
   // Vault filter state
@@ -56,6 +57,7 @@ class VaultController extends ChangeNotifier {
   bool get hasSeenOnboarding => _hasSeenOnboarding;
   UserProfile? get userProfile => _userProfile;
   bool get isRegistered => _userProfile != null;
+  bool get isLoggedIn => _isLoggedIn;
 
   String get vaultQuery => _vaultQuery;
   DocumentCategory? get selectedCategory => _selectedCategory;
@@ -80,6 +82,7 @@ class VaultController extends ChangeNotifier {
     _privacyShieldEnabled = _storage.loadPrivacyShield();
     _hasSeenOnboarding = _storage.loadOnboardingSeen();
     _userProfile = _storage.loadUserProfile();
+    _isLoggedIn = _userProfile != null && _storage.loadSessionActive();
     _bookmarkedGuides = _storage.loadBookmarkedGuides();
     _guideProgress = _storage.loadGuideProgress();
 
@@ -466,15 +469,54 @@ class VaultController extends ChangeNotifier {
       password: password,
     );
     _userProfile = profile;
+    _isLoggedIn = true;
     notifyListeners();
     await _storage?.saveUserProfile(profile);
+    await _storage?.saveSessionActive(true);
     return profile;
+  }
+
+  Future<bool> login({
+    required String email,
+    required String password,
+  }) async {
+    final profile = _userProfile;
+    if (profile == null) return false;
+    final emailMatch = profile.email.toLowerCase() == email.trim().toLowerCase();
+    final passMatch = AuthService.verifyPassword(profile, password);
+    if (!emailMatch || !passMatch) return false;
+    _isLoggedIn = true;
+    notifyListeners();
+    await _storage?.saveSessionActive(true);
+    return true;
+  }
+
+  Future<void> logout() async {
+    _isLoggedIn = false;
+    notifyListeners();
+    await _storage?.saveSessionActive(false);
+  }
+
+  Future<bool> resetPassword({
+    required String email,
+    required String newPassword,
+  }) async {
+    final profile = _userProfile;
+    if (profile == null) return false;
+    if (profile.email.toLowerCase() != email.trim().toLowerCase()) return false;
+    final updated = AuthService.resetPassword(profile, newPassword);
+    _userProfile = updated;
+    notifyListeners();
+    await _storage?.saveUserProfile(updated);
+    return true;
   }
 
   Future<void> removeAccount() async {
     _userProfile = null;
+    _isLoggedIn = false;
     notifyListeners();
     await _storage?.clearUserProfile();
+    await _storage?.saveSessionActive(false);
   }
 
   String generateExportReport() {

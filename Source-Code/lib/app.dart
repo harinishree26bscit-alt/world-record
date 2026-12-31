@@ -7,6 +7,7 @@ import 'screens/document_form_sheet.dart';
 import 'screens/eligibility_screen.dart';
 import 'screens/guides_screen.dart';
 import 'screens/journal_screen.dart';
+import 'screens/login_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/settings_screen.dart';
@@ -23,12 +24,14 @@ class VaultaApp extends StatefulWidget {
     this.showSplash = true,
     this.showOnboarding,
     this.showRegistration,
+    this.showLogin,
   });
 
   final VaultController? controller;
   final bool showSplash;
   final bool? showOnboarding;
   final bool? showRegistration;
+  final bool? showLogin;
 
   @override
   State<VaultaApp> createState() => _VaultaAppState();
@@ -40,6 +43,7 @@ class _VaultaAppState extends State<VaultaApp> {
   late bool _showingSplash;
   late bool _showingOnboarding;
   late bool _showingRegistration;
+  late bool _showingLogin;
   int _selectedIndex = 0;
 
   @override
@@ -53,6 +57,7 @@ class _VaultaAppState extends State<VaultaApp> {
     }
     _showingOnboarding = widget.showOnboarding ?? !_controller.hasSeenOnboarding;
     _showingRegistration = widget.showRegistration ?? false;
+    _showingLogin = widget.showLogin ?? (_controller.isRegistered && !_controller.isLoggedIn);
   }
 
   @override
@@ -99,7 +104,15 @@ class _VaultaAppState extends State<VaultaApp> {
                   onOpenEligibility: () => _openEligibility(navContext),
                 ),
                 JournalScreen(controller: _controller),
-                SettingsScreen(controller: _controller),
+                SettingsScreen(
+                  controller: _controller,
+                  onLoggedOut: () {
+                    setState(() {
+                      _selectedIndex = 0;
+                      _showingLogin = true;
+                    });
+                  },
+                ),
               ];
 
               return AnimatedSwitcher(
@@ -136,7 +149,18 @@ class _VaultaAppState extends State<VaultaApp> {
                                 controller: _controller,
                                 onRegistered: () {
                                   if (mounted) {
-                                    setState(() => _showingRegistration = false);
+                                    setState(() {
+                                      _showingRegistration = false;
+                                      _showingLogin = false;
+                                    });
+                                  }
+                                },
+                                onSwitchToLogin: () {
+                                  if (mounted) {
+                                    setState(() {
+                                      _showingRegistration = false;
+                                      _showingLogin = true;
+                                    });
                                   }
                                 },
                                 onContinueAsGuest: () {
@@ -145,7 +169,30 @@ class _VaultaAppState extends State<VaultaApp> {
                                   }
                                 },
                               )
-                            : Scaffold(
+                            : _showingLogin
+                                ? LoginScreen(
+                                    key: const ValueKey('vaulta_login'),
+                                    controller: _controller,
+                                    onLoggedIn: () {
+                                      if (mounted) {
+                                        setState(() => _showingLogin = false);
+                                      }
+                                    },
+                                    onCreateAccount: () {
+                                      if (mounted) {
+                                        setState(() {
+                                          _showingLogin = false;
+                                          _showingRegistration = true;
+                                        });
+                                      }
+                                    },
+                                    onContinueAsGuest: () {
+                                      if (mounted) {
+                                        setState(() => _showingLogin = false);
+                                      }
+                                    },
+                                  )
+                                : Scaffold(
                         key: const ValueKey('vaulta_shell'),
                         body: IndexedStack(index: _selectedIndex, children: screens),
                         bottomNavigationBar: Container(

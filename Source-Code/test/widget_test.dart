@@ -70,6 +70,80 @@ void main() {
 
     expect(find.text('VAULT READINESS'), findsOneWidget);
     expect(find.text('Welcome back, Harini'), findsOneWidget);
+
+    // Log out via Settings and verify Login screen appears
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Log Out'), findsOneWidget);
+    await tester.tap(find.text('Log Out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back to VAULTA'), findsOneWidget);
+    expect(find.text('Forgot Password?'), findsOneWidget);
+
+    // Sign back in with wrong password first
+    final loginFields = find.byType(TextFormField);
+    await tester.enterText(loginFields.at(0), 'harini@vaulta.app');
+    await tester.enterText(loginFields.at(1), 'WrongPass1');
+    await tester.ensureVisible(find.text('Sign In'));
+    await tester.tap(find.text('Sign In'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Invalid email or password. Try again or use Forgot Password.'),
+      findsOneWidget,
+    );
+
+    // Sign in with correct password
+    await tester.enterText(loginFields.at(1), 'Vaulta@2026');
+    await tester.ensureVisible(find.text('Sign In'));
+    await tester.tap(find.text('Sign In'));
+    await tester.pumpAndSettle();
+    expect(find.text('VAULT READINESS'), findsOneWidget);
+  });
+
+  testWidgets('Forgot password resets local account password', (tester) async {
+    await tester.pumpWidget(
+      const VaultaApp(
+        showSplash: false,
+        showOnboarding: false,
+        showRegistration: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Harini Shree');
+    await tester.enterText(fields.at(1), 'harini@vaulta.app');
+    await tester.enterText(fields.at(2), 'Vaulta@2026');
+    await tester.enterText(fields.at(3), 'Vaulta@2026');
+    await tester.ensureVisible(find.byType(Checkbox));
+    await tester.tap(find.byType(Checkbox));
+    await tester.ensureVisible(find.text('Create Account'));
+    await tester.tap(find.text('Create Account'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Log Out'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Forgot Password?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset Password'), findsOneWidget);
+
+    final sheetFields = find.byType(TextFormField);
+    await tester.enterText(sheetFields.at(2), 'harini@vaulta.app');
+    await tester.enterText(sheetFields.at(3), 'NewPass@99');
+    await tester.enterText(sheetFields.at(4), 'NewPass@99');
+    await tester.tap(find.text('Update Password'));
+    await tester.pumpAndSettle();
+
+    final loginFields = find.byType(TextFormField);
+    await tester.enterText(loginFields.at(0), 'harini@vaulta.app');
+    await tester.enterText(loginFields.at(1), 'NewPass@99');
+    await tester.ensureVisible(find.text('Sign In'));
+    await tester.tap(find.text('Sign In'));
+    await tester.pumpAndSettle();
+    expect(find.text('VAULT READINESS'), findsOneWidget);
   });
 
   testWidgets('VAULTA app renders 5-tab navigation and core flows', (tester) async {

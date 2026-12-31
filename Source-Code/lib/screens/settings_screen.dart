@@ -6,15 +6,21 @@ import '../providers/vault_controller.dart';
 import '../routes/app_routes.dart';
 import '../theme/vault_colors.dart';
 import '../widgets/vaulta_logo.dart';
+import 'login_screen.dart';
 import 'onboarding_screen.dart';
 import 'register_screen.dart';
 import 'splash_screen.dart';
 
 /// App preferences, theme switcher, privacy reminder, report export, and VAULTA branding.
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.controller});
+  const SettingsScreen({
+    super.key,
+    required this.controller,
+    this.onLoggedOut,
+  });
 
   final VaultController controller;
+  final VoidCallback? onLoggedOut;
 
   Future<void> _exportReport(BuildContext context) async {
     final report = controller.generateExportReport();
@@ -141,15 +147,30 @@ class SettingsScreen extends StatelessWidget {
                     : 'Secure your profile with name, email, and salted password hash.',
               ),
               trailing: controller.isRegistered
-                  ? TextButton(
+                  ? TextButton.icon(
                       onPressed: () async {
-                        await controller.removeAccount();
+                        await controller.logout();
                         if (!context.mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Local account removed.')),
-                        );
+                        if (onLoggedOut != null) {
+                          onLoggedOut!();
+                        } else {
+                          Navigator.of(context).push(
+                            AppRoutes.slide(
+                              LoginScreen(
+                                controller: controller,
+                                isModal: true,
+                                onLoggedIn: () {
+                                  if (Navigator.of(context).canPop()) {
+                                    Navigator.of(context).pop();
+                                  }
+                                },
+                              ),
+                            ),
+                          );
+                        }
                       },
-                      child: const Text('Sign out'),
+                      icon: const Icon(Icons.logout_rounded, size: 17),
+                      label: const Text('Log Out'),
                     )
                   : const Icon(Icons.chevron_right_rounded),
               onTap: controller.isRegistered
@@ -163,6 +184,21 @@ class SettingsScreen extends StatelessWidget {
                               if (Navigator.of(context).canPop()) {
                                 Navigator.of(context).pop();
                               }
+                            },
+                            onSwitchToLogin: () {
+                              Navigator.of(context).pushReplacement(
+                                AppRoutes.slide(
+                                  LoginScreen(
+                                    controller: controller,
+                                    isModal: true,
+                                    onLoggedIn: () {
+                                      if (Navigator.of(context).canPop()) {
+                                        Navigator.of(context).pop();
+                                      }
+                                    },
+                                  ),
+                                ),
+                              );
                             },
                           ),
                         ),

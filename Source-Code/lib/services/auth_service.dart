@@ -38,6 +38,18 @@ abstract final class AuthService {
     );
   }
 
+  static UserProfile resetPassword(UserProfile profile, String newPassword) {
+    final salt = generateSalt();
+    final hash = hashPassword(newPassword, salt);
+    return UserProfile(
+      fullName: profile.fullName,
+      email: profile.email,
+      passwordSalt: salt,
+      passwordHash: hash,
+      createdAt: profile.createdAt,
+    );
+  }
+
   static bool verifyPassword(UserProfile profile, String candidate) {
     final candidateHash = hashPassword(candidate, profile.passwordSalt);
     if (candidateHash.length != profile.passwordHash.length) return false;

@@ -126,6 +126,12 @@ class StorageService {
     await _prefs.remove(AppConstants.keyUserProfile);
   }
 
+  bool loadSessionActive() => _prefs.getBool(AppConstants.keySessionActive) ?? false;
+
+  Future<void> saveSessionActive(bool active) async {
+    await _prefs.setBool(AppConstants.keySessionActive, active);
+  }
+
   Future<void> clearAll() async {
     await _prefs.remove(AppConstants.keyDocuments);
     await _prefs.remove(AppConstants.keyJournalNotes);
