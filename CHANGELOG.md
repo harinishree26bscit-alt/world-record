@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [af17e99] - 2026-12-31 12:19:36 IST
+
+- **Progression**: `ef4c6cc` --> `9b7977c` --> `af17e99`
+- **Old Commit Hash**: `ef4c6cc` (changelog commit: `9b7977c`)
+- **New Commit Hash**: `af17e99`
+- **Timestamp (IST)**: `2026-12-31 12:19:36 IST`
+- **Commit Message**: `feat(auth): add login screen, forgot password reset, and logout flow`
+
+### Progression Summary
+Added LoginScreen with email/password sign-in, mismatch error banner, password visibility toggle, and Forgot Password reset modal.
+Added persistent session state (keySessionActive) supporting logout without deleting the local account, plus bidirectional Login/Register switching.
+Updated SettingsScreen with Log Out action and added unit/widget tests covering sign-in, reset, and logout (flutter analyze: 0 issues, 18/18 tests passing).
+
+### Keylogger Report
+Detected session log `2026-12-31__12-00-50.log` in setup/keylogger/Windows/logs/.
+Log contents were intentionally not read for privacy and workflow compliance.
+Commit `af17e99` reflects the staged VAULTA login and logout changes only.
+
+---
+
 ## [ef4c6cc] - 2026-12-31 12:14:33 IST
 
 - **Progression**: `bc4670e` --> `4308028` --> `ef4c6cc`
