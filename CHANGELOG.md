@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bc4670e] - 2026-12-31 12:10:46 IST
+
+- **Progression**: `f1c2d4d` --> `cbda07d` --> `bc4670e`
+- **Old Commit Hash**: `f1c2d4d` (changelog commit: `cbda07d`)
+- **New Commit Hash**: `bc4670e`
+- **Timestamp (IST)**: `2026-12-31 12:10:46 IST`
+- **Commit Message**: `feat(onboarding): add 3-slide tour for storage, guidance, and activity logs`
+
+### Progression Summary
+Added OnboardingScreen with 3 rich visual slides covering Document Storage, Topic-Specific Guidance, and Activity Records.
+Persisted onboarding completion in StorageService and VaultController, wired after SplashScreen in VaultaApp, and added replay access in SettingsScreen.
+Added unit and widget tests covering onboarding flow and persistence (flutter analyze: 0 issues, 13/13 tests passing).
+
+### Keylogger Report
+Detected session log `2026-12-31__12-00-50.log` in setup/keylogger/Windows/logs/.
+Log contents were intentionally not read for privacy and workflow compliance.
+Commit `bc4670e` reflects the staged VAULTA onboarding changes only.
+
+---
+
 ## [f1c2d4d] - 2026-12-31 12:08:37 IST
 
 - **Progression**: `5741824` --> `2498e47` --> `f1c2d4d`
